@@ -49,6 +49,18 @@ In Application **`web.xml`** file we need to specify authentication details as `
 <security-role>
 	<role-name>manager</role-name>
 </security-role>
+
+<error-page>
+    <error-code>401</error-code>
+    <location>/WEB-INF/jsp/401error.jsp</location>
+</error-page>
+```
+Custom error message JSP:
+```jsp
+<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
+    pageEncoding="ISO-8859-1"%>
+This request requires HTTP authentication.
+401 : Custom Error Message from StramingServlet Application.
 ```
 
 #### [`JDBCRealm`](https://tomcat.apache.org/tomcat-7.0-doc/realm-howto.html#JDBCRealm)
