@@ -59,7 +59,10 @@ The Servlet 3.0 deployment descriptor must be named "WEB-INF/web.xml" in the web
 All Servlet deployment descriptors must indicate the web application schema by using the Java EE
 <br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 	namespace: http://java.sun.com/xml/ns/javaee
-	
+<br />
+The instance documents may indicate the published version of the schema using the xsi:schemaLocation attribute for Java EE
+<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;namespace with the following location: http://java.sun.com/xml/ns/javaee/web-app_3_0.xsd
+
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <web-app 
