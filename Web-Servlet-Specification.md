@@ -6,6 +6,10 @@ In computing, Common Gateway Interface offers a standard protocol for web server
 
 -----
 
+#### [Java EE Platform Specification](https://javaee.github.io/javaee-spec/)
+
+This is the project for the Java EE Platform specification. The Java EE Platform specification is the umbrella specification that defines the Java EE platform. The platform specification doesn’t define the Java EE APIs directly, but rather includes them by reference to other Java specifications and defines how they all fit together in the overall Java EE platform. The platform specification also defines other attributes of the platform such as security, deployment, transactions, and interoperability.
+
 ### Java Servlet Technology [Overview](http://www.oracle.com/technetwork/java/javaee/servlet/index.html)
 
 Servlets are the Java platform technology of choice for extending and enhancing Web servers. Servlets provide a component-based, platform-independent method for building Web-based applications, without the performance limitations of CGI programs. 
@@ -93,6 +97,7 @@ All Servlet deployment descriptors must indicate the web application schema by u
 ```
 
 * [Tomcat container managed security](https://github.com/Yash-777/SteamingServlet/wiki/Tomcat-container-managed-security)
+* [Asynchronous Support in Servlet 3.0](https://blogs.oracle.com/enterprisetechtips/asynchronous-support-in-servlet-30)
 
 -----
 
