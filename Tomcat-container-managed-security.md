@@ -1,4 +1,18 @@
-### [`Realm Configuration`](https://tomcat.apache.org/tomcat-7.0-doc/realm-howto.html)
+#### Manager [Application Access Configuring](https://tomcat.apache.org/tomcat-7.0-doc/manager-howto.html#Configuring%20Manager%20Application%20Access)
+
+To enable access to the Manager web application, you must either create a new username/password combination and associate one of the manager-xxx roles with it, or add a manager-xxx role to some existing username/password combination. As the majority of this document describes the using the text interface, this example will use the role name manager-script. Exactly how the usernames/passwords are configured depends on which Realm implementation you are using:
+
+ * **`UserDatabaseRealm plus MemoryUserDatabase, or MemoryRealm`** — The UserDatabaseRealm and MemoryUserDatabase are configured in the default `$CATALINA_BASE/conf/server.xml`. Both MemoryUserDatabase and MemoryRealm read an XML-format file by default stored at `$CATALINA_BASE/conf/tomcat-users.xml`, which can be edited with any text editor. This file contains an XML <user> for each individual user, which might look something like this:
+    ```
+    <user username="craigmcc" password="secret" roles="standard,manager-script" />
+    ```
+    which defines the username and password used by this individual to log on, and the role names he or she is associated with. You can add the manager-script role to the comma-delimited roles attribute for one or more existing users, and/or create new users with that assigned role.
+ * **DataSourceRealm or JDBCRealm** — Your user and role information is stored in a database accessed via JDBC. Add the manager-script role to one or more existing users, and/or create one or more new users with this role assigned, following the standard procedures for your environment.
+ * **JNDIRealm** — Your user and role information is stored in a directory server accessed via LDAP. Add the manager-script role to one or more existing users, and/or create one or more new users with this role assigned, following the standard procedures for your environment.
+
+----
+
+#### [`Realm Configuration`](https://tomcat.apache.org/tomcat-7.0-doc/realm-howto.html)
 
 _[`Tomcat's container-managed security`](https://www.ntu.edu.sg/home/ehchua/programming/howto/Tomcat_More.html) is based on realms. A realm contains the names of users, their passwords, and roles. `Authentication can be controlled by a web application or by the container (such as Tomcat) that the web application runs in.`_
 
