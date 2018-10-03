@@ -20,41 +20,15 @@ Java Servlet is the foundation web specification in the Java Enterprise Platform
 
 _Java Servlets is a JCP Standard technology for interacting with the web on the Java EE platform._
 
------
-
-#### [Application Servers](https://docs.oracle.com/cd/E40938_01/doc.74/e40142/work_app_servers.htm#NBDAG2194)
-
-A server is a computer that serves up applications. Any computer can be turned into a server if you install server software and connect the computer to the Internet.
-
-A Java EE application server, also known as a Java EE container, is any server that is fully compliant with the J2EE or Java EE platforms. Unlike a regular web server, an application server can run full enterprise applications, EJB modules, and web services. It can also manage transactions of persistent entity objects and communicate with databases.
-
- * [Java Server-Side Programming](https://www.ntu.edu.sg/home/ehchua/programming/java/JavaServlets.html)
+ * [What Is a Servlet?](https://docs.oracle.com/javaee/5/tutorial/doc/bnafe.html)
+A servlet is a Java programming language class that is used to extend the capabilities of servers that host applications accessed by means of a request-response programming model. Although servlets can respond to any type of request, they are commonly used to extend the applications hosted by web servers. For such applications, Java Servlet technology defines HTTP-specific servlet classes.
 
 -----
 
-#### [Web Application Specifications](https://wiki.apache.org/tomcat/Specifications#Java_Servlet_Specifications)
-
-This section provides a list of API specifications which are implemented by Apache Tomcat.
-
-The specifications are developed and maintained by the Java Community Process (JCP). The members of the JCP are coming from software industry, other organizations like the Apache Software Foundation (ASF), educational institutions but include also individual (personal) members.
-<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-Each specifications starts its life as a so-called Java Specification Request JSR. The JSRs are also known by the unique number they receive once the specification process starts. On the web site of the JCP you can find an overview page for each spec, and a separate download page. The download page lists various stages of each spec reflecting the development process of JCP specs. Examples are "Early Draft Review", "Public Final Draft" and "Final Release". You would like to make sure that you always access the latest documents.
-
-Different Tomcat versions implement different versions of the specifications (see [main site](http://tomcat.apache.org/whichversion.html), [wiki](https://wiki.apache.org/tomcat/TomcatVersions)).
-
-| Servlet Spec | JSP Spec | EL Spec | WebSocket Spec | JASPIC Spec | Apache Tomcat Version | Supported Java Versions
-| :--: | :--: | :--: | :--:  | :--:  | :--: | :--: |
-| 4.0 |	2.3	| 3.0 |	1.1	| 1.1 | 9.0.x | 8 and later |
-| 3.1 | 2.3	| 3.0 | 1.1 | 1.1 | 8.5.x | 7 and later |
-| 3.1 | 2.3 | 3.0 | 1.1	| N/A | 8.0.x (superseded) | 7 and later |
-| 3.0 | 2.2	| 2.2 | 1.1 | N/A | 7.0.x | 6 and later (7 and later for WebSocket) |
-
------
-
-The Servlet 3.0 deployment descriptor must be named "WEB-INF/web.xml" in the web application's war file.
+The Servlet 3.0 deployment descriptor must be named "_**WEB-INF/web.xml**_" in the web application's war file.
 All Servlet deployment descriptors must indicate the web application schema by using the Java EE
-<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-	namespace: http://java.sun.com/xml/ns/javaee
+<br />
+Java EE: [XML Schemas for Java EE Deployment Descriptors](http://www.oracle.com/webfolder/technetwork/jsc/xml/ns/javaee/index.html)
 	
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -106,63 +80,79 @@ This version of the Duke's Bookstore application is organized along the Model-Vi
 
 -----
 
-Java Servlet Technology « http://docs.oracle.com/javaee/5/tutorial/doc/bnafd.
+#### JavaServer Pages Technology J2EE 1.4 [`APIs`](https://docs.oracle.com/javaee/1.4/tutorial/doc/Overview7.html) [`Tutorial`](https://docs.oracle.com/javaee/1.4/tutorial/doc/index.html), [2.0 specification](http://jcp.org/en/jsr/detail?id=152)
 
-    Servlet « http://docs.oracle.com/javaee/5/tutorial/doc/bnafe.html
-	
-    Servlet Life Cycle « http://docs.oracle.com/javaee/5/tutorial/doc/bnafi.html
-	
+_lets you put snippets of servlet code directly into a text-based document. A JSP page is a text-based document that contains two types of text: static data (which can be expressed in any text-based format such as HTML, WML, and XML) and JSP elements, which determine how the page constructs dynamic content._
 
-Java EE 5 Tutorial
+##### [Implicit Objects](http://docs.oracle.com/javaee/5/tutorial/doc/bnahq.html#bnaij)
 
-JSP Page « http://docs.oracle.com/javaee/5/tutorial/doc/bnagy.html
+JSP Implicit objects are created by the web container. These implicit objects are Java objects that implement interfaces in the Servlet and JSP API. Scripting elements in a JSP page can make use of these JSP implicit objects.
 
-    Life Cycle of a JSP « http://docs.oracle.com/javaee/5/tutorial/doc/bnahe.html#indexterm-322
-	
-    JavaServer Pages 2.0 specification « http://jcp.org/en/jsr/detail?id=152
-	
-Creating a JSP Document « http://docs.oracle.com/javaee/5/tutorial/doc/bnajq.html
+The JSP expression language defines a set of implicit objects:
 
-    JSP Scriptlets   « http://docs.oracle.com/javaee/5/tutorial/doc/bnaou.html
-		
-    JSP Expressions  « http://docs.oracle.com/javaee/5/tutorial/doc/bnaov.html
-	
-    JSP Declarations « http://docs.oracle.com/javaee/5/tutorial/doc/bnaos.html
-    
-Implicit Objects « http://docs.oracle.com/javaee/5/tutorial/doc/bnahq.html#bnaij
+| JSP Implicit Objects | instance of |
+| :-- | :-- |
+| out | javax.servlet.jsp.JspWriter |
+| request | javax.servlet.http.HttpServletRequest |
+| response | javax.servlet.http.HttpServletResponse |
+| config | javax.servlet.ServletConfig |
+| application | javax.servlet.ServletContext |
+| session | javax.servlet.http.HttpSession |
+| page | java.lang.Object |
+| pageContext | javax.servlet.jsp.PageContext |
+| exception | java.lang.Throwable |
 
-	Implicit objects are created by the web container and contain information related to a particular request, page, session, or application.
 
 JSP [Directives]() are used to control how the web container translates and executes the JSP page.
-
-	Page « http://docs.oracle.com/javaee/5/tutorial/doc/bnahe.html#bnahg
-	
-	include « http://docs.oracle.com/javaee/1.4/tutorial/doc/JSPIntro10.html#wp82812
-	
-		Reusing Content in JSP Pages
-		
-		The include directive « http://docs.oracle.com/javaee/5/tutorial/doc/bnajb.html
-		
-		The jsp:include element « http://docs.oracle.com/javaee/5/tutorial/doc/bnajc.html
-		
-	Request Dispatcher - include
-	
-	Tag Libraries « http://docs.oracle.com/javaee/1.4/tutorial/doc/JSPIntro9.html#wp73321
-	
-	« http://docs.oracle.com/javaee/1.4/tutorial/doc/JSPTags5.html#wp89664
-	
 
 The JavaServer Pages Standard Tag Library (JSTL) encapsulates core functionality common to many JSP applications. Instead of mixing tags from numerous vendors in your JSP applications, you employ a single, standard set of tags. This standardization allows you to deploy your applications on any JSP container that supports JSTL and makes it more likely that the implementation of the tags is optimized.
 
 JSTL has iterator and conditional tags for handling flow control, tags for manipulating XML documents, internationalization tags, tags for accessing databases using SQL, and commonly used functions.        
 
-=====
-        
-JSP Expression Language « http://docs.oracle.com/javaee/1.4/tutorial/doc/JSPIntro7.html
+> List of products from servlet to jsp: <sup>[Example](https://stackoverflow.com/a/8646390/5081877)</sup>
 
+```
+List<Product> products = new ArrayList<>();
+request.setAttribute("products", products);
+```
+Tag library directives (`<%@taglib ... %>`) import custom tag libraries. Expression Language [`${var}`](https://docs.oracle.com/javaee/1.4/tutorial/doc/JSPIntro7.html) to get data from the variable.
+```jsp
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<table>
+  <c:forEach items="${products}" var="product">
+    <tr>
+      <td><c:out value="${product.tareWeight}" /></td>
+      <td><c:out value="${product.barCode}" /></td>
+    </tr>
+  </c:forEach>
+</table>
+```
 
-J2EE 1.4 APIs « http://docs.oracle.com/javaee/1.4/tutorial/doc/Overview7.html
+---
 
-Java servlet technology « lets you define HTTP-specific servlet classes. A servlet class extends the capabilities of servers that host applications that are accessed by way of a request-response programming model. Although servlets can respond to any type of request, they are commonly used to extend the applications hosted by web servers.
+#### [Application Servers](https://docs.oracle.com/cd/E40938_01/doc.74/e40142/work_app_servers.htm#NBDAG2194)
 
-JavaServer Pages Technology « lets you put snippets of servlet code directly into a text-based document. A JSP page is a text-based document that contains two types of text: static data (which can be expressed in any text-based format such as HTML, WML, and XML) and JSP elements, which determine how the page constructs dynamic content.
+A server is a computer that serves up applications. Any computer can be turned into a server if you install server software and connect the computer to the Internet.
+
+A Java EE application server, also known as a Java EE container, is any server that is fully compliant with the J2EE or Java EE platforms. Unlike a regular web server, an application server can run full enterprise applications, EJB modules, and web services. It can also manage transactions of persistent entity objects and communicate with databases.
+
+ * [Java Server-Side Programming](https://www.ntu.edu.sg/home/ehchua/programming/java/JavaServlets.html)
+
+-----
+
+#### [Web Application Specifications](https://wiki.apache.org/tomcat/Specifications#Java_Servlet_Specifications)
+
+This section provides a list of API specifications which are implemented by Apache Tomcat.
+
+The specifications are developed and maintained by the Java Community Process (JCP). The members of the JCP are coming from software industry, other organizations like the Apache Software Foundation (ASF), educational institutions but include also individual (personal) members.
+<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+Each specifications starts its life as a so-called Java Specification Request JSR. The JSRs are also known by the unique number they receive once the specification process starts. On the web site of the JCP you can find an overview page for each spec, and a separate download page. The download page lists various stages of each spec reflecting the development process of JCP specs. Examples are "Early Draft Review", "Public Final Draft" and "Final Release". You would like to make sure that you always access the latest documents.
+
+Different Tomcat versions implement different versions of the specifications (see [main site](http://tomcat.apache.org/whichversion.html), [wiki](https://wiki.apache.org/tomcat/TomcatVersions)).
+
+| Servlet Spec | JSP Spec | EL Spec | WebSocket Spec | JASPIC Spec | Apache Tomcat Version | Supported Java Versions
+| :--: | :--: | :--: | :--:  | :--:  | :--: | :--: |
+| 4.0 |	2.3	| 3.0 |	1.1	| 1.1 | 9.0.x | 8 and later |
+| 3.1 | 2.3	| 3.0 | 1.1 | 1.1 | 8.5.x | 7 and later |
+| 3.1 | 2.3 | 3.0 | 1.1	| N/A | 8.0.x (superseded) | 7 and later |
+| 3.0 | 2.2	| 2.2 | 1.1 | N/A | 7.0.x | 6 and later (7 and later for WebSocket) |
