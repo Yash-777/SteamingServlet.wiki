@@ -154,3 +154,24 @@ Response status codes beginning with the digit "5" indicate cases in which the s
 
 598 (Informal convention) Network read timeout error
 ```
+
+----
+
+Example: `School/Hostel person came to see. Hospital/Bank tokens`.
+
+```
+Parents came to pick his child from the school
+
+Client(Person)                 Server(School)
+
+1.0 Relative 1.1 Parent - Call
+    1XX --->---------student S1-------------Child (S2 some body came, S1 said to me please go Child)
+    2XX --->-----------------------Teacher he will come after completing the class
+    3XX ---> 4th class raju ------------Teacher he is in B-Section
+        <---<-4th B-Sec class raju----<--
+        --->-4th B-Sec class raju--------
+    4XX --->---------Nobody is their with that name in this school 
+        --->---------Authenticate - Only parent can take him. 401, 406
+    5XX --->---------he is in ground, not came today 503.
+        --->---------it is not possible today to see, cm tomorrow 503, 509.
+```
