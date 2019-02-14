@@ -8,6 +8,13 @@ Status codes are issued by a server in response to a client's request made to th
 
 _The [`HTTP/1.0`](https://tools.ietf.org/html/rfc1945#section-8) specification defined the **`GET, HEAD and POST`** methods and the [`HTTP/1.1`](https://tools.ietf.org/html/rfc2616#section-9) specification added five new methods: **`OPTIONS, PUT, DELETE, TRACE and CONNECT`**._ 
 
+```
+100 Continue
+101 Switching Protocols
+102 Processing (WebDAV)
+103 Checkpoint
+```
+
 ---
 
 > Status Code Definitions:
@@ -24,32 +31,126 @@ This class of status code indicates a provisional response, consisting only of t
 
 This class of status code indicates that the client's request was successfully received, understood, and accepted.
 
+```
+200 OK
+201 Created
+202 Accepted
+203 Non-Authoritative Information
+204 No Content
+205 Reset Content
+206 Partial Content
+207 Multi-Status
+208 Already Reported
+
+218 This is fine (Apache Web Server)
+
+226 IM Used
+```
+
 ---
 
 #### `Redirection 3xx` - _Further action needs to be taken in order to complete the request_
 
 This class of status code indicates that further action needs to be taken by the user agent in order to fulfill the request. The action required may be carried out by the user agent without interaction with the user if and only if the method used in the subsequent request is GET or HEAD. A user agent should never automatically redirect a request more than 5 times, since such redirection's usually indicate an infinite loop.
 
+```
+300 Multiple Choices
+301 Moved Permanently
+302 Found (Previously "Moved temporarily")
+303 See Other (since HTTP/1.1)
+304 Not Modified
+305 Use Proxy
+306 Switch Proxy
+307 Temporary Redirect
+308 Permanent Redirect
+```
+
 ---
 
 #### `Client Error 4xx` - _The request contains bad syntax or cannot be fulfilled_
 
+The 4xx class of status code is intended for cases in which the client seems to have erred. If the client has not completed the request when a 4xx code is received, it should immediately cease sending data to the server. Except when responding to a HEAD request, the server should include an entity containing an explanation of the error situation, and whether it is a temporary or permanent condition. These status codes are applicable to any request method.
 
 * 404 - Page Not Found
 
-Form `stackoverflow.com` and `github.com`
-```
-We're sorry, we couldn't find the page you requested.
-
-This is not the web page you are looking for
-```
 Source form this link [paysafe.com](https://www.paysafe.com/careers/)
 ```
-I'm sorry, we can't find the page you were looking for.
+stackoverflow.com « We're sorry, we couldn't find the page you requested.
+github.com        « This is not the web page you are looking for
+paysafe.com       « I'm sorry, we can't find the page you were looking for.
 The page cannot be found. This may be due to a bad link, the page being moved,
 or the product you selected being unavailable in your region. Our sincerest apologies.
+```
+
+```
+400 Bad Request
+401 Unauthorized
+402 Payment Required
+403 Forbidden
+404 Not Found
+405 Method Not Allowed
+406 Not Acceptable
+407 Proxy Authentication Required
+408 Request Timeout
+409 Conflict
+410 Gone
+411 Length Required
+412 Precondition Failed
+413 Request Entity Too Large
+414 Request-URI Too Long
+415 Unsupported Media Type
+416 Requested Range Not Satisfiable
+417 Expectation Failed
+418 I'm a teapot
+419 Page Expired (Laravel Framework)
+420 Method Failure (Spring Framework) | Enhance Your Calm (Twitter)
+
+421 Misdirected Request
+422 Unprocessable Entity
+423 Locked
+424 Failed Dependency
+
+426 Upgrade Required
+
+428 Precondition Required
+429 Too Many Requests
+
+431 Request Header Fields Too Large
+
+440 Login Time-out
+
+449 Retry With
+450 Blocked by Windows Parental Controls (Microsoft)
+451 Unavailable For Legal Reasons | Redirect
+
+498 Invalid Token (Esri)
+499 Token Required (Esri)
 ```
 
 ----
 
 #### `Server Error 5xx` - _The server failed to fulfill an apparently valid request_
+
+Response status codes beginning with the digit "5" indicate cases in which the server is aware that it has erred or is incapable of performing the request. If the client has not completed the request when a 5xx code is received, it should immediately cease sending data to the server. Except when responding to a HEAD request, the server should include an entity containing an explanation of the error situation, and whether it is a temporary or permanent condition. These response codes are applicable to any request method and there are no required header fields.
+
+```
+500 Internal Server Error
+501 Not Implemented
+502 Bad Gateway
+503 Service Unavailable
+504 Gateway Timeout
+505 HTTP Version Not Supported
+506 Variant Also Negotiates
+507 Insufficient Storage
+508 Loop Detected
+509 Bandwidth Limit Exceeded (Apache Web Server/cPanel)
+510 Not Extended
+511 Network Authentication Required
+
+521 Web Server Is Down
+526 Invalid SSL Certificate
+
+530 Site is frozen | Origin DNS Error
+
+598 (Informal convention) Network read timeout error
+```
