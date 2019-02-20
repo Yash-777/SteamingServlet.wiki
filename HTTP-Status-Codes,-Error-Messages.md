@@ -105,7 +105,7 @@ or the product you selected being unavailable in your region. Our sincerest apol
 419 Page Expired (Laravel Framework)
 420 Method Failure (Spring Framework) | Enhance Your Calm (Twitter)
 
-421 Misdirected Request
+421 Misdirected Request - Site `https://pool.sks-keyservers.net/` is not served on this interface
 422 Unprocessable Entity
 423 Locked
 424 Failed Dependency
@@ -137,7 +137,7 @@ Response status codes beginning with the digit "5" indicate cases in which the s
 500 Internal Server Error
 501 Not Implemented
 502 Bad Gateway
-503 Service Unavailable
+503 Service Unavailable - http://www.grepcode.com/file/repository.grepcode.com/java/root/jdk/openjdk/8-b132/java/util/concurrent/Callable.java
 504 Gateway Timeout
 505 HTTP Version Not Supported
 506 Variant Also Negotiates
