@@ -17,6 +17,23 @@ An application or architecture considered RESTful or REST-style is characterized
  * Every resource is uniquely addressable using a uniform and minimal set of commands (typically using HTTP commands of GET, POST, PUT, or DELETE over the Internet)
  * The protocol is client/server, stateless, layered, and supports caching
  
+	```
+	Client need some information form server like weather report
+		- if he has permission to update info so will update the weather report
+
+	 Client -------- HTTP ---------- Server
+	 Browser --Req and Get HTML ---- from server
+		because html can be parsed by server and displyed
+		design + view
+	 Third Party App --------------- Java App
+	 Java App then it can get Java Object from serialization concept so that it de-Serialized back to object and use/display
+	 
+	 Non Java App  ------------------ Java App
+	 i need the Resource info in JSON form So, that i can process it and display in my applicaiton/Mobile APp.
+	 Server Java app converts Pojo class obj into JSON object, because server needs the information in JSON format.
+	 This flow is called the Representation state transfer which used JSERY Implementation of JAX API.
+	```
+
 ---------
 
 Web Services could be of any size, including large enterprise apps retrofitted with APIs that too many other apps depended on. Although "micro" in Micro Services, the basic concept is that each service performs a single function. <sup>[`RPC`](https://docs.oracle.com/javase/7/docs/platform/rmi/spec/rmi-intro2.html)</sup>
