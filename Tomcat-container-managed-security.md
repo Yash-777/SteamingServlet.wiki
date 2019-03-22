@@ -205,6 +205,19 @@ This listener must only be nested within [Server](https://tomcat.apache.org/tomc
 
 -----
 
+> [Bug](https://github.com/Yash-777/LearnJava/wiki/Java-Bug) `java-1.8.0.131` doesn't support Tomcat JDBCRealm container authentication
+```xml
+<Realm className="org.apache.catalina.realm.JDBCRealm"
+    connectionName="root" connectionPassword=""
+    connectionURL="jdbc:mysql://127.0.0.1:3306/applicationdatabase"
+    driverName="com.mysql.jdbc.Driver"
+    userTable="container_users" userNameCol="user_name" userCredCol="user_pass"
+    userRoleTable="container_user_roles" roleNameCol="role_name"/>
+```
+
+
+---
+
 Tomcat Authentication reference video
 
 <a href="https://www.youtube.com/watch?v=NyY4w0lUl3M" 
