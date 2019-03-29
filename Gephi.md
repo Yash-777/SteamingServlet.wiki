@@ -8,6 +8,7 @@ The Gephi Toolkit project package essential modules (Graph, Layout, Filters, IOâ
 
 <br />
 Gephi runing jar servlet
+
 ```lang-java
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -18,10 +19,7 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-/**
- * Servlet implementation class HttpConsumer
- */
-@WebServlet("/HttpConsumer")
+@WebServlet("/gephi/jar")
 public class HttpRequest extends HttpServlet {
     private static final long serialVersionUID = 1L;
     static String newClient = "cmd.exe /c start java -jar ";
