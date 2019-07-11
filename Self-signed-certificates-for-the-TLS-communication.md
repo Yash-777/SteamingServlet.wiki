@@ -4,7 +4,11 @@ Self-signed certificates are useful for developing and testing an application. H
 
 Since we are developers, let’s generate a self-signed certificate to get started quickly with development of our application. By default java is shipped with a **keytool** which can generate self-signed-certificates and create a keystore.
 
-[**Generate Java Keystore and Self Signed Certificate**](https://docs.oracle.com/javase/tutorial/security/toolsign/step3.html)
+The **SSL or TLS handshake**<sup>[IBM](https://www.ibm.com/support/knowledgecenter/en/SSFKSJ_7.1.0/com.ibm.mq.doc/sy10660_.htm)</sup> enables the SSL or TLS client and server to establish the secret keys with which they communicate.
+
+[**Creating self-signed certificates for the TLS communication**](https://github.com/Yash-777/SpringBootApp/wiki/Jar-Code-Sign-Certificate) <sup>[keytool](https://docs.oracle.com/javase/tutorial/security/toolsign/step3.html)</sup>
+
+_Java Keytool is a **key and certificate management utility**_. It allows users to manage their own **public/private key pairs and certificates**. It also allows users to cache certificates. _Java Keytool stores the keys and certificates in what is called a keystore_. By default the Java keystore is implemented as a file. It protects private keys with a password. A Keytool keystore contains the private key and any certificates necessary to complete a chain of trust and establish the trustworthiness of the primary certificate.
 
 The keytool command creates the keystore named examplestore (if it doesn't already exist) in the same directory in which the command is executed. The command generates a public/private key pair for the entity whose distinguished name has a common name of Susan Jones and the organizational unit of Purchasing.
 
@@ -14,8 +18,7 @@ keytool -genkey -alias signFiles -keystore examplestore
 
 The command creates a self-signed certificate that includes the public key and the distinguished-name information. (The distinguished name you supply will be used as the "subject" field in the certificate.) This certificate will be **valid for 90 days**, the default validity period if you don't specify a -validity option. The certificate is associated with the private key in a keystore entry referred to by the alias signFiles. _For the genkey command, options with default values include alias (whose default is mykey), validity (90 days), and keystore (the file named .keystore in your home directory). Required values include dname, storepass, and keypass._
 
-Single line of Command to generate JKS opencodez.com
-Create a JKS file for Server with below command on your shell or command prompt. Please make sure to change the information like company, location etc as per your need
+**Single line of Command to generate JKS**: Create a JKS file for Server with below command on your shell or command prompt. Please make sure to change the information like company, location etc as per your need
 
 ```
 keytool -genkey -alias MyServer -keyalg RSA -validity 1825 -keystore "MyServer.jks" -storetype JKS
@@ -23,9 +26,7 @@ keytool -genkey -alias MyServer -keyalg RSA -validity 1825 -keystore "MyServer.j
 -keypass password -storepass password
 ```
 
-> [Code/Jar signer](https://github.com/Yash-777/LearnJava/blob/master/JarSigner.txt)
-
-[**Sign the JAR File**](https://docs.oracle.com/javase/tutorial/security/toolsign/step4.html)
+> [**Sign the JAR File**](https://docs.oracle.com/javase/tutorial/security/toolsign/step4.html) using [`jarsigner.exe tool`](https://github.com/Yash-777/LearnJava/blob/master/JarSigner.txt)
 
 Now you are ready to sign the JAR file. Type the following in your command window to sign the JAR file Count.jar, using the private key in the keystore entry aliased by signFiles, and to name the resulting signed JAR file sCount.jar:
 
@@ -36,6 +37,6 @@ You will be prompted for the store password and the private key password.
 
 **Note**: _The jarsigner tool extracts the certificate from the keystore entry whose alias is signFiles and attaches it to the generated signature of the signed JAR file._
 
-> [Configure with Server](https://github.com/Yash-777/SpringBootApp/wiki/Generate-Java-Keystore-and-Self-Signed-Certificate,-Configure-with-Server)
+> [Configure SSL with Server](https://github.com/Yash-777/SpringBootApp/wiki/Generate-Java-Keystore-and-Self-Signed-Certificate,-Configure-with-Server)
 
 
