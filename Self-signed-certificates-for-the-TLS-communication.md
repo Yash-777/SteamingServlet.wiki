@@ -26,6 +26,13 @@ keytool -genkey -alias MyServer -keyalg RSA -validity 1825 -keystore "MyServer.j
 -keypass password -storepass password
 ```
 
+#### Introduction to SSL/TLS
+_**Transport Layer Security (TLS) and its predecessor, Secure Sockets Layer (SSL), are technologies which allow web browsers and web servers to communicate over a secured connection.**_ This means that the data being sent is encrypted by one side, transmitted, then decrypted by the other side before processing. This is a two-way process, meaning that both the server AND the browser encrypt all traffic before sending out data.
+
+Another important aspect of the SSL/TLS protocol is Authentication. This means that during your initial attempt to communicate with a web server over a secure connection, that server will present your web browser with a set of credentials, in the form of a "Certificate", as proof the site is who and what it claims to be. In certain cases, the server may also request a Certificate from your web browser, asking for proof that you are who you claim to be. This is known as "Client Authentication," although in practice this is used more for business-to-business (B2B) transactions than with individual users. Most SSL-enabled web servers do not request Client Authentication.
+
+---
+
 > [**Sign the JAR File**](https://docs.oracle.com/javase/tutorial/security/toolsign/step4.html) using [`jarsigner.exe tool`](https://github.com/Yash-777/LearnJava/blob/master/JarSigner.txt)
 
 Now you are ready to sign the JAR file. Type the following in your command window to sign the JAR file Count.jar, using the private key in the keystore entry aliased by signFiles, and to name the resulting signed JAR file sCount.jar:
@@ -37,6 +44,39 @@ You will be prompted for the store password and the private key password.
 
 **Note**: _The jarsigner tool extracts the certificate from the keystore entry whose alias is signFiles and attaches it to the generated signature of the signed JAR file._
 
+---
+
 > [Configure SSL with Server](https://github.com/Yash-777/SpringBootApp/wiki/Generate-Java-Keystore-and-Self-Signed-Certificate,-Configure-with-Server)
 
 
+#### Edit the [Tomcat Configuration File](https://tomcat.apache.org/tomcat-7.0-doc/ssl-howto.html)
+Tomcat can use two different implementations of SSL:
+
+ * the JSSE implementation provided as part of the Java runtime (since 1.4)
+ * the APR implementation, which uses the [OpenSSL](https://www.openssl.org/) engine by default.
+
+The final step is to configure the Connector in the `$CATALINA_BASE/conf/server.xml` file, where $CATALINA_BASE represents the base directory for the Tomcat instance. An example <Connector> element for an SSL connector is included in the default server.xml file installed with Tomcat. To configure an SSL connector that uses JSSE, you will need to remove the comments and edit it so it looks something like this:
+
+```xml
+<!-- Define a SSL Coyote HTTP/1.1 Connector on port 8443 -->
+<Connector
+           protocol="org.apache.coyote.http11.Http11NioProtocol"
+           port="8443" maxThreads="200"
+           scheme="https" secure="true" SSLEnabled="true"
+           keystoreFile="${user.home}/.keystore" keystorePass="changeit"
+           clientAuth="false" sslProtocol="TLS"/>
+```
+> Tomat assumes a keystore alias of "tomcat" unless you specify the keyAlias attribute on the Connector. Just add `keyAlias=mydomain`, or rename your alias to "tomcat" with the keytool.<sup>[stack](https://stackoverflow.com/a/22876641/5081877)</sup>
+
+The APR connector uses different attributes for many SSL settings, **particularly keys and certificates**. An example of an APR configuration is:
+
+```xml
+<!-- Define a SSL Coyote HTTP/1.1 Connector on port 8443 -->
+<Connector
+           protocol="org.apache.coyote.http11.Http11AprProtocol"
+           port="8443" maxThreads="200"
+           scheme="https" secure="true" SSLEnabled="true"
+           SSLCertificateFile="/usr/local/ssl/server.crt"
+           SSLCertificateKeyFile="/usr/local/ssl/server.pem"
+           SSLVerifyClient="optional" SSLProtocol="TLSv1+TLSv1.1+TLSv1.2"/>
+```
