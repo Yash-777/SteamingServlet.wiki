@@ -106,3 +106,5 @@ Redirect 303 "/three" "http://example.com/other"
     Redirect 303 "http://example.com/other"
 </Location>
 ```
+
+ * [Link](https://serverfault.com/questions/941090/how-to-exclude-rewritemap-if-request-uri-is-not-found)
