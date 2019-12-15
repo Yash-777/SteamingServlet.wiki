@@ -1,3 +1,29 @@
+> [WebServer](https://www.sitepoint.com/how-to-install-apache-on-windows/)
+
+A web server is software that listens for requests and returns data (usually a file). When you type “www.mysite.com”, the request is forwarded to a machine running web server software which returns a file back to your browser, e.g. the contents of index.html. The browser might then make further requests based on the HTML content, e.g. CSS, JavaScript, and graphic files.
+
+Since the web server sits between your browser and the requested file, it can perform processing that is not possible by opening an HTML file directly. For example, it can parse PHP code which connects to a database and returns data.
+
+You can use your host’s web server for testing, but uploading will become tiresome and changes could go live before they had been fully tested. What you need is a local web server installation.
+
+> [How to install & configure Apache on a Windows server](https://mid.as/kb/00143/install-configure-apache-on-windows)
+
+Tomcat Application Server:
+ * Redirection can be done form the application
+ * Single App Server domian/app
+ * Static Files and Applications
+   * `D:\Yash\Apache Server\apache-tomcat-8.0.32\webapps\ROOT\tomcat.gif`
+   * `http://localhost:8080/tomcat.gif`
+
+Apache Web Server: [`Apache Lounge`](https://www.apachelounge.com/download/) [2.4.41](https://www.apachelounge.com/download/VS16/binaries/httpd-2.4.41-win64-VS16.zip)
+ * Redirection can be done form the server
+ * Can Navigate to Multiple App Servers domain/tomcat1/app, domain/tomcat2/app
+ * Only Static files
+   * `D:\Yash\Apache Server\httpd-2.4.41-win64-VS16\Apache24\htdocs\index.html`
+   * `http://localhost:80/index.html`
+
+---
+
 #### [Redirect URLs with the Apache Web Server](https://www.linode.com/docs/web-servers/apache-tips-and-tricks/redirect-urls-with-the-apache-web-server/)
 
 > [Redirect Directive](https://httpd.apache.org/docs/current/mod/mod_alias.html#redirect) `Redirect [status] [URL-path] URL`
@@ -105,6 +131,46 @@ Redirect 303 "/three" "http://example.com/other"
 <Location "/three">
     Redirect 303 "http://example.com/other"
 </Location>
+```
+
+----
+
+> [Canonical Host names](https://httpd.apache.org/docs/2.4/rewrite/remapping.html#canonicalhost) with [Redirect](https://httpd.apache.org/docs/2.4/mod/mod_alias.html#redirect) Directive <sup>[vhost examples](https://httpd.apache.org/docs/trunk/vhosts/examples.html)</sup>
+
+WebServer Location Base Loation: {ServerPath} = `D:\Yash\Apache Server\httpd-2.4.41-win64-VS16\Apache24#`
+
+> Step 1: Load Virtual hosts Configuration file from `{ServerPath}/conf/httpd.conf` file by Including it.
+
+```conf
+# Virtual hosts
+#Include conf/extra/httpd-vhosts.conf # Default
+Include conf/extra/httpd-vhosts.conf
+```
+
+> Step 2: Add Redirection information in `{ServerPath}/conf/extra/httpd-vhosts.conf`
+
+```html
+<VirtualHost *:80>
+    ServerName localhost
+    Redirect "/redirect" "http://localhost/redirection.html"
+</VirtualHost>
+
+# {ServerPath}\htdocs\app\index.html - app folder is created in htdocs
+# Write - http://localhost/app/ « http://localhost:8080/tomcat.gif
+# Wrong - http://localhost/app/INDEX.HTML « http://localhost:8080/tomcat.gifINDEX.HTML
+<VirtualHost *:80>
+    ServerName localhost
+    Redirect "/app/" "http://localhost:8080/tomcat.gif"
+</VirtualHost>
+```
+
+> Step 3: Create Static file as `{ServerPath}/htdocs/redirection.html`. With following content
+> `WebServer/htdocs - same as - Tomcat/webapps/Root`
+
+```html
+<html><body>
+  <h1>Please use CLOUD environment</h1>
+</body></html>
 ```
 
  * [Link](https://serverfault.com/questions/941090/how-to-exclude-rewritemap-if-request-uri-is-not-found)
