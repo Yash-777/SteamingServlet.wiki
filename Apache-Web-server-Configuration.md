@@ -174,3 +174,399 @@ Include conf/extra/httpd-vhosts.conf
 ```
 
  * [Link](https://serverfault.com/questions/941090/how-to-exclude-rewritemap-if-request-uri-is-not-found)
+
+----
+
+
+```conf
+# D:\Yash\Apache Server\apache-tomcat-8.0.32\webapps\ROOT\tomcat.gif
+# http://localhost:8080/tomcat.gif
+
+# * VirtualHost with IPv4, IPv6 - https://httpd.apache.org/docs/2.4/mod/core.html#servername
+# * DocumentRoot must be a directory - https://httpd.apache.org/docs/trunk/vhosts/examples.html
+# * # ServerName gives the name and port that the server uses to identify itself. [scheme://]domain-name|ip-address[:port]
+
+# httpd.conf
+# * Define SRVROOT "D:/Yash/Apache Server/httpd-2.4.41-win64-VS16/Apache24"
+# * ServerRoot "${SRVROOT}"
+# * DocumentRoot "${SRVROOT}/htdocs"
+# * <Directory "${SRVROOT}/htdocs"> Require all granted </Directory>
+# * ErrorLog "logs/error.log"
+# * LogLevel warn
+# * <IfModule log_config_module> CustomLog "logs/access.log" common </IfModule>
+# * Virtual hosts - Include conf/extra/httpd-vhosts.conf - https://httpd.apache.org/docs/2.2/vhosts/details.html
+<VirtualHost *:80>
+    ServerName "localhost"
+	
+	# http://localhost/tomcat.gif « http://localhost:8080/tomcat.gif
+	<If "%{REQUEST_URI} == '/tomcat.gif'">
+		# Redirect "/" "http://localhost:8080/" # appends Above path here
+		Redirect 303 "/tomcat.gif" "http://localhost:8080/tomcat.gif"
+		
+		<If "%{SERVER_PROTOCOL} == 'HTTP'">
+			Redirect "/tomcat.gif" "http://localhost:8080/tomcat.gif_HttpS"
+		</If>
+	</If>
+
+	# [Boolean expressions](https://httpd.apache.org/docs/2.4/sections.html#expressions)
+    # The <If> directive change the configuration depending on a condition which can be expressed by a boolean expression. For example, 
+	# the following configuration denies access if the HTTP Referer header does not start with "http://www.example.com/".
+	<If "!(%{HTTP_REFERER} -strmatch 'http://www.example.com/*')">
+		Require all denied
+	</If>
+
+	Redirect "/a" "http://localhost/redirection.html"
+	Redirect "/yash.dev" "http://localhost/redirection.html"
+	Redirect "/yash.qa" "http://localhost/redirection.html"
+</VirtualHost>
+
+# https://httpd.apache.org/docs/2.4/vhosts/name-based.html
+# VirtualHost:: The first step is to create a <VirtualHost> block for each different host that you would like to serve.
+# If same conf then The first VirtualHost section is used for all requests  # http://localhost/a - 404 [] ServerName "localhost" Redirect "/a" "http://localhost/redirection.html"
+
+# DocumentRoot must be a directory
+# Redirect takes one, two or three arguments, an optional status, then document to be redirected and destination URL
+#<VirtualHost *:80>    ServerName "localhost"    Redirect "/yash" "http://localhost/redirection.html"  </VirtualHost>
+
+# ServerName "localhost/redirect" Do not use any path name over here, 
+# http://localhost/redirection.htmlredirection.htmlredirection.htmlredirection.html...redirect/
+# logs/access.log
+# ::1 - - [13/Dec/2019:14:17:23 +0100] "GET /yash/ HTTP/1.1" 302 222
+# ::1 - - [13/Dec/2019:14:17:23 +0100] "GET /redirection.htmlyash/ HTTP/1.1" 302 238
+# ::1 - - [13/Dec/2019:14:17:23 +0100] "GET /redirection.htmlredirection.htmlyash/ HTTP/1.1" 302 254
+# ::1 - - [13/Dec/2019:14:17:23 +0100] "GET /redirection.htmlredirection.htmlredirection.htmlyash/ HTTP/1.1" 302 270
+```
+
+Sample Server Config File: https://gist.github.com/andydavies/6024703
+
+```conf
+ServerRoot "/webdienste/webservers/apache/yash.github.com-https/current"
+PidFile logs/httpd.pid
+
+CoreDumpDirectory logs/core-dumps
+
+Timeout 300
+KeepAlive On
+MaxKeepAliveRequests 100
+KeepAliveTimeout 15
+
+#Settings for MPM-prefork (PHP)
+<IfModule prefork.c>
+  ServerLimit          400
+  StartServers         5
+  MinSpareServers      5
+  MaxSpareServers      15
+  MaxClients           400 
+  MaxRequestsPerChild  50000
+</IfModule>
+
+#Settings for MPM-worker (non-PHP)
+<IfModule worker.c>
+ # ServerLimit is per default 16 and has to be increased if MaxClient is increased ( MC = TPC * SL )
+ StartServers         3
+ MaxClients           400
+ MinSpareThreads      25
+ MaxSpareThreads      75
+ MaxRequestsPerChild  50000
+</IfModule>
+
+#Listen 10.253.39.55:80
+Listen 10.253.39.55:443
+
+ExtendedStatus On
+
+User nobody
+Group nogroup
+
+ServerAdmin eon.servicedesk@hp.com
+
+UseCanonicalName Off
+
+
+# In case of certificate authentification, remove comment:
+#LoadModule auth_certificate_module modules/mod_auth_certificate.so
+
+#Only for request debugging
+#ForensicLog logs/forensic.log
+
+DocumentRoot "/webdienste/content/Account/yash.github.com-https/htdocs"
+Alias /webhosting /webdienste/content/eis/optw_docs
+Alias /lbmonitor /webdienste/webservers/apache/yash.github.com-https/2.4.28/monitoring/lbmonitor
+
+<Directory />
+    Options none 
+    AllowOverride None
+    Order Deny,Allow
+    Deny from all
+</Directory>
+
+<Directory "/webdienste/content/eis/optw_docs">
+    Options none 
+    AllowOverride None
+    Order allow,deny
+    Allow from 127.0.10.1/27
+    Allow from 10.19.31.11
+    Allow from 10.19.31.12
+    Allow from 10.19.31.13
+</Directory>
+
+<Directory "/webdienste/content/eis/optw_docs/testseite">
+   Options none
+   AllowOverride None
+   Order deny,allow
+   Deny from All
+   <Files "index.php">
+       Options none
+       Order deny,allow
+       Allow from All
+   </Files>
+</Directory>
+
+<Directory "/webdienste/webservers/apache/yash.github.com-https/2.4.28/monitoring/lbmonitor">
+    Options none 
+    AllowOverride None
+    Order allow,deny
+    Allow from all
+</Directory>
+
+
+<Directory "/webdienste/content/Account/yash.github.com-https/htdocs">
+    Options none 
+    AllowOverride None
+    Order allow,deny
+    Allow from all
+</Directory>
+
+DirectoryIndex index.html index.htm index.php index.phtml
+
+AccessFileName .htaccess
+
+# Exclude .ht(access,passwd,etc,pp)
+<Files ~ "^\.ht">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Exclude some file extensions
+<Files ~ "^.*\.(inc|include|ini|swp|bak|conf|cnf)$">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Exclude backup files from e.g. vim
+<Files ~ "^.*\~$">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Hide SCM Directories
+RedirectMatch 404 (.*)?/\.svn(/.*|$)
+RedirectMatch 404 (.*)?/\.git(/.*|$)
+RedirectMatch 404 (.*)?/\.cvs(/.*|$)
+RedirectMatch 404 (.*)?/CVS(/.*|$)
+
+TypesConfig conf/mime.types
+
+HostnameLookups Off
+
+CookieName SessionID
+CookieTracking on
+
+LogLevel warn
+SetEnvIf Remote_Addr "127.0.0.1" dontlog 
+LogFormat "\"%{X-Forwarded-For}i\" %h %l %u %t \"%r\" %>s %b \"%{Referer}i\" \"%{User-agent}i\" \"%{cookie}n\" %D" common 
+
+ServerTokens productonly
+ServerSignature Off
+
+AddLanguage de .de
+AddLanguage en .en
+
+AddCharset ISO-8859-1  .iso8859-1  .latin1
+AddCharset UTF-8       .utf8
+AddCharset utf-8       .utf8
+
+AddType application/x-tar .tgz
+AddEncoding x-compress .Z
+AddEncoding x-gzip .gz .tgz
+AddType application/x-compress .Z
+AddType application/x-gzip .gz .tgz
+AddType video/x-ms-asf .asf .asx
+AddType audio/x-ms-wma .wma
+AddType audio/x-ms-wax .wax
+AddType video/x-ms-wmv .wmv
+AddType video/x-ms-wvx .wvx
+AddType video/x-ms-wm .wm
+AddType video/x-ms-wmx .wmx
+AddType application/x-ms-wmz .wmz
+AddType application/x-ms-wmd .wmd
+AddType application/msword .doc .dot
+AddType application/vnd.ms-excel .xls .xla .xlt
+AddType application/ms-powerpoint .ppt .pps .ppa .pot
+AddType application/ms-outlook .oft .msg
+AddType application/onenote  .onetoc .onetoc2 .onetmp .onepkg
+AddType application/vnd.ms-word.document.macroEnabled.12 .docm
+AddType application/vnd.openxmlformats-officedocument.wordprocessingml.document .docx
+AddType application/vnd.openxmlformats-officedocument.wordprocessingml.template .dotx
+AddType application/vnd.ms-powerpoint.template.macroEnabled.12 .potm
+AddType application/vnd.openxmlformats-officedocument.presentationml.template .potx
+AddType application/vnd.ms-powerpoint.addin.macroEnabled.12 .ppam
+AddType application/vnd.ms-powerpoint.slideshow.macroEnabled.12 .ppsm
+AddType application/vnd.openxmlformats-officedocument.presentationml.slideshow .ppsx
+AddType application/vnd.ms-powerpoint.presentation.macroEnabled.12 .pptm
+AddType application/vnd.openxmlformats-officedocument.presentationml.presentation .pptx
+AddType application/vnd.ms-excel.addin.macroEnabled.12     .xlam
+AddType application/vnd.ms-excel.sheet.binary.macroEnabled.12 .xlsb
+AddType application/vnd.ms-excel.sheet.macroEnabled.12     .xlsm
+AddType application/vnd.openxmlformats-officedocument.spreadsheetml.sheet .xlsx
+AddType application/vnd.ms-excel.template.macroEnabled.12  .xltm
+AddType application/vnd.openxmlformats-officedocument.spreadsheetml.template .xltx
+AddType application/vnd.ms-excel.template.macroEnabled.12  .xltm
+AddType application/vnd.ms-word.template.macroEnabled.12   .dotm
+
+
+BrowserMatch "Mozilla/2" nokeepalive
+BrowserMatch ".*MSIE.*" ssl-unclean-shutdown 
+BrowserMatch "RealPlayer 4\.0" force-response-1.0
+BrowserMatch "Java/1\.0" force-response-1.0
+BrowserMatch "JDK/1\.0" force-response-1.0
+BrowserMatch "Microsoft Data Access Internet Publishing Provider" redirect-carefully
+BrowserMatch "^WebDrive" redirect-carefully
+BrowserMatch "^WebDAVFS/1.[012]" redirect-carefully
+BrowserMatch "^gnome-vfs" redirect-carefully
+
+# Repeat below Location Directive for paths /server-info, /ldap-status
+<Location /server-status> # /ldap-status
+    SetHandler server-status # SetHandler ldap-status 
+    RewriteEngine off
+    Order deny,allow
+    Deny from all
+    Allow from 127.0.10.1/27
+    Allow from 127.0.0.1
+</Location>
+
+
+# If you build a reverse-proxy to an IIS Server, use this rewrite-rule:
+#RewriteEngine on 
+#RewriteCond %{REQUEST_METHOD} ^(TRACE|TRACK) 
+#RewriteRule .* - [F] 
+# If there are only Apache Servers, this option is sufficient:
+TraceEnable Off
+
+# Drop the Range header when more than 5 ranges. DO NOT REMOVE IN HTTPD < 2.2.20!
+# CVE-2011-3192
+SetEnvIf Range (,.*?){5,} bad-range=1
+RequestHeader unset Range env=bad-range
+
+
+SSLPassPhraseDialog  builtin
+SSLSessionCache shmcb:/webdienste/webservers/apache/yash.github.com-https/current/logs/sslcache(512000)
+SSLSessionCacheTimeout 300
+SSLRandomSeed startup file:/dev/urandom 1024
+SSLRandomSeed connect file:/dev/urandom 1024
+
+# Disable vulnerable protocols.
+SSLProtocol all -SSLv2 -SSLv3
+
+SSLHonorCipherOrder on
+# Default - no RC4, 3DES allowed because ot Netcool ISM
+SSLCipherSuite "EECDH+ECDSA+AESGCM EECDH+aRSA+AESGCM EECDH+ECDSA+SHA384 EECDH+ECDSA+SHA256 EECDH+aRSA+SHA384 EECDH+aRSA+SHA256 EECDH+aRSA+RC4 EECDH EDH+aRSA 3DES-EDE-CBC-SHA RC4 !aNULL !eNULL !LOW !MD5 !EXP !PSK !SRP !DSS !RC4"
+
+# In case of authentification, remove comments:
+# LDAPVerifyServerCert Off
+# AuthLDAPCharsetConfig conf/charset.conv
+
+
+## Activate only when Port 80 _AND_ 443 were ordered by the customer !
+## Rewrite from http:// to https://
+#<VirtualHost 127.0.0.1:80>
+#     ServerName yash.github.com
+#     RewriteEngine on
+#     RewriteRule .* - [F]
+#     RewriteRule ^/$ https://yash.github.com/ [R]
+#</VirtualHost>
+
+# VirtualHost without ClientCert auth
+<VirtualHost 127.0.01:443>
+   ServerName yash.github.com
+
+   SSLEngine On
+   SSLCertificateFile /conf/cert/MY_SSL_CERT.crt
+   SSLCertificateKeyFile /conf/cert/MY_SSL_CERT.key
+   # Please use the correct one for your Certificate - https://wiki.intranet.eon-is.com/eis-ts1a/doku.php?id=ca-bundles
+   SSLCertificateChainFile /conf/cert/MY_CERT-v1.crt
+   SSLOptions +StdEnvVars +OptRenegotiate +ExportCertData
+
+   # Use ForensicLog only for debugging
+   # ForensicLog logs/yash.github.com-https_forensic_log
+   ErrorLog logs/Tomcat-https_error_log
+   CustomLog logs/Tomcat-https_access_log common env=!dontlog
+ 
+   # Exceptions in request forwarding to Tomcat, DO NOT REMOVE!
+   ProxyPassMatch /server-status !
+   ProxyPassMatch /server-info !
+   ProxyPassMatch /ldap-status !
+   ProxyPassMatch /lbmonitor !
+   ProxyPassMatch /webhosting !
+
+   # Passing all the requests to Tomcat, please only pass the application's location.
+   ProxyPass / ajp://10.16.166.236:11001/ keepalive=On timeout=30 connectiontimeout=30 retry=20
+   ProxyPassReverse / ajp://10.16.166.236:11001/
+
+   #AJP#
+   Redirect "/yash.dev" "http://localhost/redirection.html"
+   
+   # http://localhost/tomcat.gif « http://localhost:8080/tomcat.gif
+   <If "%{REQUEST_URI} == '/tomcat.gif'">
+      # Redirect "/" "http://localhost:8080/" # appends Above path here
+      Redirect 303 "/tomcat.gif" "http://localhost:8080/tomcat.gif"
+   </If>
+
+   # Tomcat balancing example with mod_proxy_balancer
+   # The node1 and node2 descriptions have to be added als jvmRoute="nodeX" to the "Engine" setting in server.xml on the Tomcats
+   #<Proxy balancer://pool>
+   # BalancerMember ajp://<TOMCAT-HOST>:<TOMCAT-PORT> route=node1
+   # BalancerMember ajp://<TOMCAT-HOST>:<TOMCAT-PORT> route=node2
+   #</Proxy>
+   #ProxyPass / balancer://pool/ stickysession=JSESSIONID
+   #ProxyPassReverse / balancer://pool/
+  
+   # Restrict access to Tomcat admin, manager and probe applications to administrators
+   <Location /manager>
+     Order deny,allow
+     deny from all
+     Allow from 127.0.0.1/27
+   </Location>
+
+  ## Example for ReverseProxy
+  #
+  # Rewrite requests for / from local server to lbmonitor
+  # This is required only if / is forwarded by proxypass, so the web server stats could work
+  #RewriteEngine on
+  #RewriteCond expr "-R '127.0.0.1'"
+  #RewriteRule ^/$ /lbmonitor/active.html [PT]
+  #
+  #<Location /xxx>
+  #    ProxyPass http://xxx keepalive=On retry=20 timeout=120
+  #    ProxyPassReverse http://xxx
+  #    RewriteEngine on
+  #    RewriteCond %{REMOTE_USER} (.*)
+  #    RewriteRule .* - [E=USER:%1]
+  #    RequestHeader set "HTTP_USER_ID" "%{USER}e"
+  #    RequestHeader set "CLIENTPROTOCOL" "https"
+  #    Header unset Vary
+  #    # DO NOT REMOVE THE FOLLOWING LINES
+  #    ProxyPassMatch /server-status !
+  #    ProxyPassMatch /server-info !
+  #    ProxyPassMatch /ldap-status !
+  #    ProxyPassMatch /lbmonitor !
+  #    ProxyPassMatch /webhosting !
+  #    # If you prefer to use RewriteRules for reverse proxies
+  #    #RewriteCond %{REQUEST_URI} !/server-status
+  #    #RewriteCond %{REQUEST_URI} !/server-info
+  #    #RewriteCond %{REQUEST_URI} !/ldap-status
+  #    #RewriteCond %{REQUEST_URI} !/lbmonitor
+  #    #RewriteCond %{REQUEST_URI} !/webhosting.*
+  #</Location>
+</VirtualHost>
+```
