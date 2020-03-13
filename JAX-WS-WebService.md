@@ -3,14 +3,17 @@ Welcome to JAX-WS Tutorial. Web Services work on client-server model where they 
 There are two types of web services:
 
  * SOAP Web Services - Supports only (XML)
- * Restful Web Services - Supports (XML, JSON, Text, Files (`Images,*.xml, *.pdf`))
+ * Restful Web Services - Supports (XML, JSON, Text, Multipart (`Images,*.xml, *.pdf`), YAML, XOP, Atom, etc.)
 
 Web services are stateless so we can’t maintain user sessions in web services.
 
 -----
 
-> [SOAP Webservices in Java Example using Eclipse](https://www.journaldev.com/9131/soap-webservices-in-java-example-eclipse)
-> [Journaldev RPC](https://www.journaldev.com/9123/jax-ws-tutorial)
+Journaldev 
+
+ * REST: [Easy Tutorial with Eclipse and Tomcat](https://www.journaldev.com/9189/resteasy-tutorial-eclipse-tomcat)
+ * SOAP Webservices [in Java Example using Eclipse](https://www.journaldev.com/9131/soap-webservices-in-java-example-eclipse), [`RPC`](https://www.journaldev.com/9123/jax-ws-tutorial)
+ * [Web Services Interview Questions – SOAP, RESTful](https://www.journaldev.com/9193/web-services-interview-questions-soap-restful)
 
 -----
 
@@ -19,6 +22,19 @@ Web services are stateless so we can’t maintain user sessions in web services.
 REST is the acronym for REpresentational State Transfer. REST is an architectural style for developing applications that can be accessed over the network. REST architectural style was brought in light by Roy Fielding in his doctoral thesis in 2000.
 
 REST is a stateless client-server architecture where web services are resources and can be identified by their URIs. Client applications can use HTTP GET/POST methods to invoke Restful web services. REST doesn’t specify any specific protocol to use, but in almost all cases it’s used over HTTP/HTTPS. When compared to SOAP web services, these are lightweight and doesn’t follow any standard. We can use XML, JSON, text or any other type of data for request and response.
+
+Some of the important JAX-RS annotations are:
+
+ * `@Path`: used to specify the relative path of class and methods. We can get the URI of a webservice by scanning the Path annotation value.
+ * `@GET, @PUT, @POST, @DELETE and @HEAD`: used to specify the HTTP request type for a method.
+ * `@Produces, @Consumes`: used to specify the request and response types.
+ * `@PathParam`: used to bind the method parameter to path value by parsing it.
+
+Some implementations of JAX-RS API.
+
+ * Jersey: Jersey is the reference implementation provided by Sun. For using Jersey as our JAX-RS implementation, all we need to configure its servlet in web.xml and add required dependencies. Note that JAX-RS API is part of JDK not Jersey, so we have to add its dependency jars in our application.
+ * RESTEasy: RESTEasy is the JBoss project that provides JAX-RS implementation.
+ * Swagger
 
 Some of the advantages of REST web services are:
 
@@ -75,6 +91,8 @@ SOAP web service style
  * DOCUMENT or literal (wrapped) - `@SOAPBinding(style = SOAPBinding.Style.DOCUMENT)`
  * RPC or encoded                - `@SOAPBinding(style = SOAPBinding.Style.RPC)`
 
+We can create SOAP web services in RPC style or Document style. We can use any of these styles to create web services, the different is seen in the way WSDL file is generated.
+
 RPC style generate WSDL document based on the method name and it’s parameters. No type definitions are present in WSDL document.
 Document style contains type and can be validated against predefined schema. 
 
@@ -127,11 +145,34 @@ Open schemaLocation URL in browser and you will get below XML. schemaLocation.xm
 </xs:schema>
 ```
 
-So here WSDL document can be validated against the schema definintion.
-We can create SOAP web services in RPC style or Document style. We can use any of these styles to create web services, the different is seen in the way WSDL file is generated.
+So here WSDL document can be validated against the schema definition.
+
+> What is sun-jaxws.xml file?
+This file is used to provide endpoints details when JAX-WS web services are deployed in servlet container such as Tomcat. This file is present in `WEB-INF` directory and contains endpoint name, implementation class and URL pattern. For example;
+
+sun-jaxws.xml
+
+```lang-xml
+<?xml version="1.0" encoding="UTF-8"?>
+<endpoints xmlns="https://java.sun.com/xml/ns/jax-ws/ri/runtime" version="2.0">
+  <endpoint
+     name="PersonServiceImpl"
+     implementation="com.journaldev.jaxws.service.PersonServiceImpl"
+     url-pattern="/personWS"/>
+</endpoints>
+```
+Just run the below program and your web service will be published at the given endpoint in the program. We can access it’s WSDL document by adding `?wsdl` to the endpoint url.
+```lang-java
+public class SOAPPublisher {
+
+	public static void main(String[] args) {
+		 Endpoint.publish("https://localhost:8888/ws/person", new PersonServiceImpl());  
+	}
+
+}
+```
  
 > You can change the WSDL document name but it’s good to have it with implementation class name to avoid confusion later on.
-> You can also access web service WSDL file through browser by appending ?wsdl to the web service endpoint.
 
 We can use **wsimport** utility to generate the client stubs. This utility comes with standard installation of JDK. Below image shows what all java classes we get when we run this utility.
 
