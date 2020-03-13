@@ -9,6 +9,11 @@ Web services are stateless so we can’t maintain user sessions in web services.
 
 -----
 
+> [SOAP Webservices in Java Example using Eclipse](https://www.journaldev.com/9131/soap-webservices-in-java-example-eclipse)
+> [Journaldev RPC](https://www.journaldev.com/9123/jax-ws-tutorial)
+
+-----
+
 #### REST (REpresentational State Transfer) architectural style
 
 REST is the acronym for REpresentational State Transfer. REST is an architectural style for developing applications that can be accessed over the network. REST architectural style was brought in light by Roy Fielding in his doctoral thesis in 2000.
@@ -67,13 +72,62 @@ In Bottom Up approach, first web service code is written and then WSDL is genera
 
 
 SOAP web service style
- * document or literal (wrapped)
- * document or literal
- * Rpc or encoded
+ * DOCUMENT or literal (wrapped) - `@SOAPBinding(style = SOAPBinding.Style.DOCUMENT)`
+ * RPC or encoded                - `@SOAPBinding(style = SOAPBinding.Style.RPC)`
 
- * [SOAP Webservices in Java Example using Eclipse](https://www.journaldev.com/9131/soap-webservices-in-java-example-eclipse)
- * [Journaldev RPC](https://www.journaldev.com/9123/jax-ws-tutorial)
- 
+RPC style generate WSDL document based on the method name and it’s parameters. No type definitions are present in WSDL document.
+Document style contains type and can be validated against predefined schema. 
+
+```lang-xml
+<!-- SOAPBinding.Style.RPC -->
+<types/>
+<message name="sayHello">
+<part name="arg0" type="xsd:string"/>
+</message>
+<message name="sayHelloResponse">
+<part name="return" type="xsd:string"/>
+</message>
+
+<!-- SOAPBinding.Style.DOCUMENT -->
+<types>
+<xsd:schema>
+<xsd:import namespace="https://service.jaxws.journaldev.com/" schemaLocation="https://localhost:8888/testWS?xsd=1"/>
+</xsd:schema>
+</types>
+<message name="sayHello">
+<part name="parameters" element="tns:sayHello"/>
+</message>
+<message name="sayHelloResponse">
+<part name="parameters" element="tns:sayHelloResponse"/>
+</message>
+```
+
+Open schemaLocation URL in browser and you will get below XML. schemaLocation.xml
+
+```lang-xml
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Published by JAX-WS RI (https://jax-ws.java.net). RI's version is JAX-WS RI 2.2.10 svn-revision#919b322c92f13ad085a933e8dd6dd35d4947364b. -->
+<xs:schema xmlns:tns="https://service.jaxws.journaldev.com/" xmlns:xs="https://www.w3.org/2001/XMLSchema" version="1.0" targetNamespace="https://service.jaxws.journaldev.com/">
+
+<xs:element name="sayHello" type="tns:sayHello"/>
+
+<xs:element name="sayHelloResponse" type="tns:sayHelloResponse"/>
+
+<xs:complexType name="sayHello">
+<xs:sequence>
+<xs:element name="arg0" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="sayHelloResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+</xs:schema>
+```
+
+So here WSDL document can be validated against the schema definintion.
 We can create SOAP web services in RPC style or Document style. We can use any of these styles to create web services, the different is seen in the way WSDL file is generated.
  
 > You can change the WSDL document name but it’s good to have it with implementation class name to avoid confusion later on.
