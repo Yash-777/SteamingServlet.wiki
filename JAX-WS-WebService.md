@@ -11,8 +11,8 @@ Web services are stateless so we can’t maintain user sessions in web services.
 
 Journaldev 
 
- * REST: [Easy Tutorial with Eclipse and Tomcat](https://www.journaldev.com/9189/resteasy-tutorial-eclipse-tomcat)
- * SOAP Webservices [in Java Example using Eclipse](https://www.journaldev.com/9131/soap-webservices-in-java-example-eclipse), [`RPC`](https://www.journaldev.com/9123/jax-ws-tutorial)
+ * REST: [Easy Tutorial with Eclipse and Tomcat](https://www.journaldev.com/9189/resteasy-tutorial-eclipse-tomcat), [`Jersey Java Tutorial`](https://www.journaldev.com/498/jersey-java-tutorial)
+ * SOAP Webservices [in Java Example using Eclipse](https://www.journaldev.com/9131/soap-webservices-in-java-example-eclipse), [`RPC`](https://www.journaldev.com/9123/jax-ws-tutorial) and [`AXIS2 Web Services Tutorial`](https://www.journaldev.com/255/axis2-web-services-tutorial)
  * [Web Services Interview Questions – SOAP, RESTful](https://www.journaldev.com/9193/web-services-interview-questions-soap-restful)
 
 -----
