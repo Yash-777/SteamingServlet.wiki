@@ -110,3 +110,29 @@ set path=%path%;C:\Yash\WebServices\axis2-1.7.9\bin; -- No spaces in between pat
 ```
 
 Download and unpack the Axis2 Standard Binary Distribution into a convenient location so that the distribution resides in its own directory. Set an environment variable AXIS2_HOME to the pathname of the extracted directory of Axis2 (Eg: /opt/axis2-1.7.9). Direct download page  [`axis2`](http://www.apache.org/dyn/closer.lua/axis/axis2/java/core/1.7.9/axis2-1.7.9-bin.zip)
+
+---
+
+Pom dependencies:
+
+```
+// Axis 1.4
+dependency: javax.xml.soap:saaj-api:1.3.4
+dependency: javax.xml:jaxrpc-api:1.1
+dependency: org.apache.axis:axis:1.4
+dependency: wsdl4j:wsdl4j:1.6.2
+dependency: xalan:xalan:2.7.1
+dependency: xerces:xercesImpl:2.11.0
+dependency: net.sf.saxon:Saxon-HE:9.7.0-15
+// NoClassDefFoundError: org/apache/commons/discovery/tools/DiscoverSingleton
+dependency: commons-discovery:commons-discovery:0.5
+
+// AXIS 2
+dependency: org.apache.axis2:axis2:1.6.2
+// ClassNotFoundException: org.apache.axis2.transport.local.LocalTransportSender
+dependency: org.apache.ws.commons.axiom:axiom-api:1.2.22
+// java.lang.ClassNotFoundException: org.apache.axis2.transport.http.CommonsHTTPTransportSender
+dependency: org.apache.axis2:axis2-transport-local:1.7.9
+// java.lang.ClassNotFoundException: javax.mail.internet.ParseException
+dependency: javax.mail:javax.mail-api:1.6.0
+```
