@@ -3,32 +3,85 @@
  * [`Axis`1.x](http://axis.apache.org/axis/) [architecture](http://axis.apache.org/axis/java/architecture-guide.html), [`Class Strucutre`](http://axis.apache.org/axis/java/user-guide.html#Step_3:_Create_Bindings_using_WSDL2Java)
  * [Axis2 Standard Binary Distribution](https://axis.apache.org/axis2/java/core/download.cgi)
 
+Online WSDL:
+ * [dneonline.com/calculator.asmx](http://www.dneonline.com/calculator.asmx)
+ * [w3schools/tempconvert.asmx](https://www.w3schools.com/xml/tempconvert.asmx?wsdl)
+
+---
+
 > [JAXB hello world example](https://mkyong.com/java/jaxb-hello-world-example/)
 
 ```java
+package com.mkyong.yash.ws;
+ 
+import javax.jws.WebMethod;
+import javax.jws.WebService;
+import javax.jws.soap.SOAPBinding;
+import javax.jws.soap.SOAPBinding.Style;
+ 
+//Service Endpoint Interface
+@WebService
+@SOAPBinding(style = Style.RPC)
+public interface HelloWorld{
+    @WebMethod String getHelloWorldAsString(String name);
+    @WebMethod String getSampleText();
+}
+
+@WebService(endpointInterface = "com.mkyong.yash.ws.HelloWorld")
+public class HelloWorldImpl implements HelloWorld{
+ 
+    @Override
+    public String getHelloWorldAsString(String name) {
+        return "Hello World JAX-WS " + name;
+    }
+
+    @Override
+    public String getSampleText() {
+        return "Hello World JAX-WS  YYYY";
+    }
+}
+```
+
+```java
+//Endpoint publisher
+public class HelloWorldPublisher{
+    public static void main(String[] args) {
+        Endpoint.publish("http://localhost:9999/ws/hello", new HelloWorldImpl());
+    }
+}
+```
+
+Call from Clients:
+
+```java
+// wsimport -XdisableSSLHostnameVerification -keep http://localhost:9999/ws/hello?wsdl
 HelloWorldImplService helloService = new HelloWorldImplService();
 HelloWorld hello = helloService.getHelloWorldImplPort();
 
 System.out.println(hello.getHelloWorldAsString("mkyong"));
 System.out.println(hello.getSampleText());
 
+// java -cp C:/Yash/axis-1_4/lib/* org.apache.axis.wsdl.WSDL2Java http://localhost:9999/ws/hello?wsdl
 HelloWorldImplPortBindingStub obj_axis = new HelloWorldImplPortBindingStub();
-String sampleText = obj_axis.getSampleText();
-System.out.println("Response: "+ sampleText);
+String text = obj_axis.getSampleText();
+System.out.println("Response: "+ text);
 
+// WSDL2Java -uri http://localhost:9999/ws/hello?wsdl
 HelloWorldImplServiceStub obj_axis2 = new HelloWorldImplServiceStub();
 GetSampleTextResponse sampleText = obj_axis2.getSampleText(new GetSampleText());
 System.out.println("Response: "+ sampleText.get_return());
 ```
 ---
 
-#### Axis
+#### Axis <sup>[User-gide](http://axis.apache.org/axis/java/user-guide.html#)</sup>
 
-> set CLASSPATH=C:\Yash\WebServices\axis-1_4\lib
-> 1. java org.apache.axis.wsdl.WSDL2Java http://localhost:9999/ws/hello?wsdl
-> 2. java org.apache.axis.wsdl.WSDL2Java D:/Yash/HellowWorld.xml
+```
+$ set CLASSPATH=C:\Yash\WebServices\axis-1_4\lib
+$ 1. java org.apache.axis.wsdl.WSDL2Java http://localhost:9999/ws/hello?wsdl
+$ 2. java org.apache.axis.wsdl.WSDL2Java D:/Yash/HellowWorld.xml
+```
 
-> Second loacalPath.wsdl is used when we get `java.net.ConnectException` for the WSDL URL.
+> Second `loacalPath.wsdl` is used when we get `java.net.ConnectException` for the WSDL URL.
 
 ```
 $ java -cp C:/Yash/WebServices/axis-1_4/lib/* org.apache.axis.wsdl.WSDL2Java http://localhost:9999/ws/hello?wsdl
@@ -46,12 +99,14 @@ Direct download page [axis](https://axis.apache.org/axis/java/core/download.cgi)
 
 ---
 
-#### Axis2
+#### Axis2 <sup>[User-gide](https://axis.apache.org/axis2/java/core/docs/installationguide.html)</sup>
 
-> AXIS2_HOME = C:\Yash\WebServices\axis2-1.7.9, Path = %AXIS2_HOME%\bin
-> WSDL2Java -uri http://localhost:9999/ws/hello?wsdl
-> WSDL2Java -uri D:/Yash/HellowWorld.xml
-
-Download and unpack the Axis2 Standard Binary Distribution into a convenient location so that the distribution resides in its own directory. Set an environment variable AXIS2_HOME to the pathname of the extracted directory of Axis2 (Eg: /opt/axis2-1.7.9). Direct download page  [`axis2`](http://www.apache.org/dyn/closer.lua/axis/axis2/java/core/1.7.9/axis2-1.7.9-bin.zip)
+```
+$ AXIS2_HOME = C:\Yash\WebServices\axis2-1.7.9, Path = %AXIS2_HOME%\bin
+$ WSDL2Java -uri http://localhost:9999/ws/hello?wsdl
+$ WSDL2Java -uri D:/Yash/HellowWorld.xml
 
 set path=%path%;C:\Yash\WebServices\axis2-1.7.9\bin; -- No spaces in between path=path.
+```
+
+Download and unpack the Axis2 Standard Binary Distribution into a convenient location so that the distribution resides in its own directory. Set an environment variable AXIS2_HOME to the pathname of the extracted directory of Axis2 (Eg: /opt/axis2-1.7.9). Direct download page  [`axis2`](http://www.apache.org/dyn/closer.lua/axis/axis2/java/core/1.7.9/axis2-1.7.9-bin.zip)
