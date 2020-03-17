@@ -1,0 +1,57 @@
+#### WSDL2Java: Building stubs, skeletons, and data types from WSDl
+
+ * [`Axis`1.x](http://axis.apache.org/axis/) [architecture](http://axis.apache.org/axis/java/architecture-guide.html), [`Class Strucutre`](http://axis.apache.org/axis/java/user-guide.html#Step_3:_Create_Bindings_using_WSDL2Java)
+ * [Axis2 Standard Binary Distribution](https://axis.apache.org/axis2/java/core/download.cgi)
+
+> [JAXB hello world example](https://mkyong.com/java/jaxb-hello-world-example/)
+
+```java
+HelloWorldImplService helloService = new HelloWorldImplService();
+HelloWorld hello = helloService.getHelloWorldImplPort();
+
+System.out.println(hello.getHelloWorldAsString("mkyong"));
+System.out.println(hello.getSampleText());
+
+HelloWorldImplPortBindingStub obj_axis = new HelloWorldImplPortBindingStub();
+String sampleText = obj_axis.getSampleText();
+System.out.println("Response: "+ sampleText);
+
+HelloWorldImplServiceStub obj_axis2 = new HelloWorldImplServiceStub();
+GetSampleTextResponse sampleText = obj_axis2.getSampleText(new GetSampleText());
+System.out.println("Response: "+ sampleText.get_return());
+```
+---
+
+#### Axis
+
+> set CLASSPATH=C:\Yash\WebServices\axis-1_4\lib
+> 1. java org.apache.axis.wsdl.WSDL2Java http://localhost:9999/ws/hello?wsdl
+> 2. java org.apache.axis.wsdl.WSDL2Java D:/Yash/HellowWorld.xml
+
+> Second loacalPath.wsdl is used when we get `java.net.ConnectException` for the WSDL URL.
+
+```
+$ java -cp C:/Yash/WebServices/axis-1_4/lib/* org.apache.axis.wsdl.WSDL2Java http://localhost:9999/ws/hello?wsdl
+$ java -cp C:/Yash/WebServices/axis-1_4/lib/* org.apache.axis.wsdl.WSDL2Java http://www.dneonline.com/calculator.asmx
+	java.net.ConnectException: Connection timed out: connect
+
+$ java -cp C:/Yash/WebServices/axis-1_4/lib/* org.apache.axis.wsdl.WSDL2Java Calulator.xml
+```
+
+- Unable to find required classes (javax.activation.DataHandler and javax.mail.internet.MimeMultipart). Attachment support is disabled.
+Adding javax.mail-api-1.6.0.jar to class-path is sufficent to [solve the issue](https://stackoverflow.com/a/20450349/5081877)
+
+
+Direct download page [axis](https://axis.apache.org/axis/java/core/download.cgi) [`1.4zip`](http://apache.mirrors.hoobly.com/axis/axis/java/1.4/)
+
+---
+
+#### Axis2
+
+> AXIS2_HOME = C:\Yash\WebServices\axis2-1.7.9, Path = %AXIS2_HOME%\bin
+> WSDL2Java -uri http://localhost:9999/ws/hello?wsdl
+> WSDL2Java -uri D:/Yash/HellowWorld.xml
+
+Download and unpack the Axis2 Standard Binary Distribution into a convenient location so that the distribution resides in its own directory. Set an environment variable AXIS2_HOME to the pathname of the extracted directory of Axis2 (Eg: /opt/axis2-1.7.9). Direct download page  [`axis2`](http://www.apache.org/dyn/closer.lua/axis/axis2/java/core/1.7.9/axis2-1.7.9-bin.zip)
+
+set path=%path%;C:\Yash\WebServices\axis2-1.7.9\bin; -- No spaces in between path=path.
