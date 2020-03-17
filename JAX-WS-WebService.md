@@ -1,5 +1,11 @@
 Welcome to JAX-WS Tutorial. Web Services work on client-server model where they communicate over the network. Server side component provides the endpoint URL where service is located and client application can invoke different methods.
 
+This WebService can be called by a Software Application using SOAP or HTTP protocol.  
+
+> [Web Services Description Language (WSDL) 1.1](https://www.w3.org/TR/wsdl.html)
+
+> [Web Services Description Language (WSDL) Version 2.0](https://www.w3.org/TR/wsdl/)
+
 There are two types of web services:
 
  * SOAP Web Services - Supports only (XML)
