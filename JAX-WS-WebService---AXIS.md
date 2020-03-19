@@ -7,6 +7,14 @@ Online WSDL:
  * [dneonline.com/calculator.asmx](http://www.dneonline.com/calculator.asmx)
  * [w3schools/tempconvert.asmx](https://www.w3schools.com/xml/tempconvert.asmx?wsdl)
 
+| [Soap UI test for calculator wsdl](https://www.soapui.org/soap-and-wsdl/getting-started.html?gclid=CMOpgKnAjpgCFRBbagodxyzOqg) |
+| :-- |
+| ![](https://www.soapui.org/soapui/media/images/stories/soapwsdl/wsdl-request-gettingsstarted-2_new.png) |
+
+> Online Soap client GUI: http://WSDLBrowser.com
+
+This is a simple webservice testing tool that allows you to debug WSDL files - view the list of functions, see what XML needs to be sent to each one, customize it, get the response, etc.
+
 ---
 
 > [JAXB hello world example](https://mkyong.com/java/jaxb-hello-world-example/)
