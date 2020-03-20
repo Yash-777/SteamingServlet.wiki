@@ -11,9 +11,14 @@ Online WSDL:
 | :-- |
 | ![](https://www.soapui.org/soapui/media/images/stories/soapwsdl/wsdl-request-gettingsstarted-2_new.png) |
 
-> Online Soap client GUI: http://WSDLBrowser.com
+> Online Soap client GUI:
 
 This is a simple webservice testing tool that allows you to debug WSDL files - view the list of functions, see what XML needs to be sent to each one, customize it, get the response, etc.
+ * [plumvoice.com/Soap Tester](https://www.plumvoice.com/soaptester/)
+ * [tomi.vanek.sk](https://tomi.vanek.sk/)
+ * [wsdlbrowser](https://wsdlbrowser.com/)
+
+
 
 ---
 
