@@ -4,6 +4,7 @@
  * [Axis2 Standard Binary Distribution](https://axis.apache.org/axis2/java/core/download.cgi)
 
 Online WSDL:
+ * [**`SOAP Interop Interface`**](http://www.soapclient.com/SoapTest.html)
  * [dneonline.com/calculator.asmx](http://www.dneonline.com/calculator.asmx)
  * [w3schools/tempconvert.asmx](https://www.w3schools.com/xml/tempconvert.asmx?wsdl)
 
@@ -17,7 +18,7 @@ This is a simple webservice testing tool that allows you to debug WSDL files - v
  * [plumvoice.com/Soap Tester](https://www.plumvoice.com/soaptester/)
  * [tomi.vanek.sk](https://tomi.vanek.sk/)
  * [wsdlbrowser](https://wsdlbrowser.com/)
-
+ * [Generic SOAP Client - SoapTest](http://www.soapclient.com/SoapTest.html)
 
 
 ---
@@ -67,6 +68,7 @@ public class HelloWorldPublisher{
 Call from Clients:
 
 ```java
+// http://www.soapclient.com/interop/rpcEnc.wsdl
 // wsimport -XdisableSSLHostnameVerification -keep http://localhost:9999/ws/hello?wsdl
 HelloWorldImplService helloService = new HelloWorldImplService();
 HelloWorld hello = helloService.getHelloWorldImplPort();
@@ -75,7 +77,10 @@ System.out.println(hello.getHelloWorldAsString("mkyong"));
 System.out.println(hello.getSampleText());
 
 // java -cp C:/Yash/axis-1_4/lib/* org.apache.axis.wsdl.WSDL2Java http://localhost:9999/ws/hello?wsdl
-HelloWorldImplPortBindingStub obj_axis = new HelloWorldImplPortBindingStub();
+java.net.URL endpointURL = new java.net.URL("http://localhost:9999/ws/hello");
+javax.xml.rpc.Service service = new org.apache.axis.client.Service();
+((org.apache.axis.client.Service) service).setTypeMappingVersion("1.1");
+HelloWorldImplPortBindingStub obj_axis = new HelloWorldImplPortBindingStub(endpointURL, service);
 String text = obj_axis.getSampleText();
 System.out.println("Response: "+ text);
 
