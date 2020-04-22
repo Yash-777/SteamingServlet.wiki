@@ -14,32 +14,32 @@ httpURLConnection.setUseCaches(true);
 httpURLConnection.setRequestProperty("HTTP_ACCEPT_ENCODING", "gzip, deflate");
 
 if (!xmlStr.equals("")) {
-	httpURLConnection.setRequestProperty("Content-type", "text/xml");
-	final DataOutputStream dataOutputStream = new DataOutputStream(httpURLConnection.getOutputStream());
-	dataOutputStream.writeBytes(xmlStr);
-	dataOutputStream.close();
+    httpURLConnection.setRequestProperty("Content-type", "text/xml");
+    final DataOutputStream dataOutputStream = new DataOutputStream(httpURLConnection.getOutputStream());
+    dataOutputStream.writeBytes(xmlStr);
+    dataOutputStream.close();
 }
 
 try {
-	final String streamContent = this.getStreamContent(httpURLConnection.getInputStream(), httpURLConnection.getContentEncoding());
-	if (httpURLConnection.getResponseCode() != 200) {
-		throw new Exception(httpURLConnection.getResponseMessage());
-	}
-	
+    final String streamContent = this.getStreamContent(httpURLConnection.getInputStream(), httpURLConnection.getContentEncoding());
+    if (httpURLConnection.getResponseCode() != 200) {
+        throw new Exception(httpURLConnection.getResponseMessage());
+    }
+    
 }
 
-private String getStreamContent(final InputStream inputStream, final String s) throws IOException {
-	final byte[] pump = InputStreamPump.pump(inputStream, 0);
-	String s2;
-	if (s == null) {
-		s2 = new String(pump);
-	}
-	else {
-		s2 = new String(pump, s);
-	}
-	return s2;
+private String getStreamContent(final InputStream inputStream, final String encoding) throws IOException {
+    final byte[] pump = InputStreamPump.pump(inputStream, 0);
+    String s;
+    if (encoding == null) {
+        s = new String(pump);
+    } else {
+        s = new String(pump, encoding);
+    }
+    return s;
 }
 
+// ---------------------
 
 public class InputStreamPump
 {
@@ -98,5 +98,184 @@ public class InputStreamPump
 
     return byteBuffer.toByteArray();
   }
+}
+```
+
+----
+
+```java
+String authString = username + ":" + password;
+String authMsg = "Basic " + Base64.encode(authString.getBytes());
+InputStream sslCertificateStream = this.class.getResourceAsStream("C:/ssltest-cacerts.jks");
+
+URL url = new URL(null, "https://www.programcreek.com/java-api-examples/?api=org.eclipse.jetty.server.HttpConnectionFactory");
+
+HttpConnectionFactoryNew httpConnectionFactory = new HttpConnectionFactoryNew(httpsProxyHost, httpsProxyPort);
+
+httpConnectionFactory.setClientCertificateStream(sslCertificateStream);
+httpConnectionFactory.setCeritificateAlias("sslAlias");
+HttpsURLConnection connection = (HttpsURLConnection) httpConnectionFactory.getHttpURLConnection(url);
+
+connection.setReadTimeout(timeout);
+connection.setConnectTimeout(timeout);
+connection.setRequestProperty("Authorization", authMsg);
+
+connection.setRequestMethod(httpMethod);
+
+connection.setDoInput(true);
+connection.setDoOutput(true);
+connection.setUseCaches(true);
+connection.setRequestProperty("HTTP_ACCEPT_ENCODING", "gzip, deflate");
+String xmlRqst = "xml content";
+    connection.setRequestProperty("Content-type", "text/xml");
+    DataOutputStream printout = new DataOutputStream(connection.getOutputStream());
+    try {
+        printout.writeBytes(xmlRqst);
+    } finally {
+        printout.close();
+    }
+
+int responseCode = 0;
+String responseMessage = "Error";
+InputStream is = connection.getInputStream();
+String xmlRply = getStreamContent(is, connection.getContentEncoding());
+int responseCode = connection.getResponseCode();
+String responseMessage = connection.getResponseMessage();
+
+
+public class HttpConnectionFactoryNew {
+    private Proxy proxy;
+    private String proxyHost;
+    private Integer proxyPort;
+    private String clientCertificatePassword;
+    private InputStream clientCertificateStream;
+    private String ceritificateAlias;
+
+    public HttpConnectionFactoryNew(){}
+    public HttpConnectionFactoryNew(String proxyHost, Integer proxyPort) {
+        this.proxyHost = proxyHost;
+        this.proxyPort = proxyPort;
+    }
+    private void initializeProxy() {
+
+        proxy = new Proxy(Proxy.Type.HTTP, new InetSocketAddress(proxyHost, proxyPort));
+    }
+
+    public Configuration getClientConfig() {
+        org.glassfish.jersey.client.ClientConfig config = new ClientConfig();
+        config.connectorProvider(new ApacheConnectorProvider());
+        //config.property(ClientProperties.PROXY_URI, "http://" + proxyHost + ":" + proxyPort);
+        // config.property(ClientProperties.PROXY_USERNAME, "user1");
+        // config.property(ClientProperties.PROXY_PASSWORD, "User1Pass");
+        return config;
+    }
+
+    public HttpURLConnection getHttpURLConnection(URL url) throws IOException {
+        HttpURLConnection httpURLConnection = null;
+        HttpsURLConnection httpsURLConnection = null;
+
+        if (proxyHost != null && proxyPort != null) {
+            initializeProxy();
+            httpURLConnection = (HttpURLConnection) url.openConnection(proxy);
+        } else { // No proxy
+            httpURLConnection = (HttpURLConnection) url.openConnection();
+        }
+
+        if (httpURLConnection instanceof HttpsURLConnection) {
+            try {
+                httpsURLConnection = getHttpsConnection(url);
+            } catch (Exception e) {
+                // EXception Http to Https
+            }
+            return httpsURLConnection;
+        } else {
+            return httpURLConnection;
+        }
+    }
+
+    private HttpsURLConnection getHttpsConnection(URL url) throws Exception {
+        HttpsURLConnection httpsURLConnection = null;
+        try {
+            if (proxy != null) {
+                httpsURLConnection = (HttpsURLConnection) url.openConnection(proxy);
+            } else {
+                httpsURLConnection = (HttpsURLConnection) url.openConnection();
+            }
+            httpsURLConnection.setHostnameVerifier(getHostnameVerifier());
+            SSLSocketFactory sslSocketFactory = null;
+            if (clientCertificatePassword != null) {
+                sslSocketFactory = this.getKeyStoreBasedSSLContext().getSocketFactory();
+            } else {
+                sslSocketFactory = this.getCertificateFactoryBasedSSLContext().getSocketFactory();
+            }
+
+            if (sslSocketFactory != null) {
+                httpsURLConnection.setSSLSocketFactory(sslSocketFactory);
+            } else {
+                throw new Exception("sslSocketFactory for sslcontext is null");
+            }
+        } catch (Exception e) {
+            e.printStacktrace();
+        }
+        return httpsURLConnection;
+    }
+
+    public HostnameVerifier getHostnameVerifier() {
+        return new HostnameVerifier() {
+            public boolean verify(String hostname, javax.net.ssl.SSLSession sslSession) {
+                return true;
+            }
+        };
+    }
+
+    public SSLContext getCertificateFactoryBasedSSLContext() throws Exception {
+        CertificateFactory certificateFactory;
+        X509Certificate x509Certificate;
+        TrustManagerFactory trustManagerFactory;
+        KeyStore keyStore;
+        SSLContext sslContext = null;
+        BufferedInputStream bufferedInputStream = null;
+        try {
+
+            bufferedInputStream = new BufferedInputStream(clientCertificateStream);
+
+            certificateFactory = CertificateFactory.getInstance("X.509");
+            x509Certificate = (X509Certificate) certificateFactory.generateCertificate(bufferedInputStream);
+            trustManagerFactory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+            keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
+            keyStore.load(null);
+
+            keyStore.setCertificateEntry(ceritificateAlias, x509Certificate);
+
+            trustManagerFactory.init(keyStore);
+            sslContext = SSLContext.getInstance("SSL");
+            sslContext.init(null, trustManagerFactory.getTrustManagers(), new SecureRandom());
+        } catch (Exception e) {
+            throw new Exception(e);
+        } finally {
+            // Close bufferedInputStream, clientCertificateStream
+        }
+        return sslContext;
+    }
+
+    public SSLContext getKeyStoreBasedSSLContext() throws Exception {
+        SSLContext sslContext = null;
+        KeyStore clientStore = KeyStore.getInstance("PKCS12");
+        BufferedInputStream bufferedInputStream = new BufferedInputStream(clientCertificateStream);
+        try {
+            clientStore.load(bufferedInputStream, clientCertificatePassword.toCharArray());
+            KeyManagerFactory keyManagerFactory = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
+            keyManagerFactory.init(clientStore, clientCertificatePassword.toCharArray());
+            KeyManager[] keyManagers = keyManagerFactory.getKeyManagers();
+
+            sslContext = SSLContext.getInstance("SSL");
+            sslContext.init(keyManagers, null, new SecureRandom());
+        } catch (Exception e) {
+            throw new Exception(e);
+        } finally {
+            // Close bufferedInputStream, clientCertificateStream
+        }
+        return sslContext;
+    }
 }
 ```
