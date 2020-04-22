@@ -3,6 +3,8 @@
 
 > Class HttpURLConnection ectends [URLConnection](https://docs.oracle.com/javase/6/docs/api/java/net/URLConnection.html)
 
+ * [Post XML date Stackoverflow](https://stackoverflow.com/q/2735839/5081877)
+
 ```java
 String xmlStr = "...";
 final HttpURLConnection httpURLConnection = (HttpURLConnection)new URL(s4).openConnection();
