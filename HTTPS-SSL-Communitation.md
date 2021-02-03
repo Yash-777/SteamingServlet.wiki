@@ -158,11 +158,225 @@ If system properties javax.net.ssl.keyStoreType and/or javax.net.ssl.keyStorePas
 | :-- | :-- |
 | ![](https://docs.oracle.com/javase/7/docs/technotes/guides/security/images/jca/signature.png) | ![](https://docs.oracle.com/javase/7/docs/technotes/guides/security/images/jca/Cipher.gif) |
 
+
 ----
 
-TrustStore : As the name indicates, its normally used to store the certificates of trusted entities. A process can maintain a store of certificates of all its trusted parties which it trusts.
+```java
+import java.io.*; import java.net.*; import java.security.*;
+import java.security.cert.*;
+import javax.net.ssl.*; import javax.ws.rs.core.Configuration;
+import org.apache.commons.logging.*;
+import org.glassfish.jersey.apache.connector.ApacheConnectorProvider;
+import org.glassfish.jersey.client.ClientConfig; import org.glassfish.jersey.client.ClientProperties;
 
-keyStore : Used to store the server keys (both public and private) along with signed cert.
+public class HttpConnectionFactory {
+  private static final Log log = LogFactory.getLog(HttpConnectionFactory.class);
+  private Proxy proxy;
+  private String proxyHost;
+  private Integer proxyPort;
+  private String clientCertificatePassword;
+  private InputStream clientCertificateStream;
+  private String ceritificateAlias;
+
+  public HttpConnectionFactory() { }
+  public HttpConnectionFactory(String proxyHost, Integer proxyPort) {
+    this.proxyHost = proxyHost;
+    this.proxyPort = proxyPort;
+  }
+
+  private void initializeProxy() {
+    proxy = new Proxy(Proxy.Type.HTTP, new InetSocketAddress(proxyHost, proxyPort));
+  }
+
+  public Configuration getClientConfig() {
+    ClientConfig config = new ClientConfig();
+    config.connectorProvider(new ApacheConnectorProvider());
+    //Commenting proxy host and port for CLOUD changes
+    //config.property(ClientProperties.PROXY_URI, "http://" + proxyHost + ":" + proxyPort);
+    // config.property(ClientProperties.PROXY_USERNAME, "****");
+    // config.property(ClientProperties.PROXY_PASSWORD, "****");
+    return config;
+  }
+
+  public HttpURLConnection getHttpURLConnection(URL url) throws IOException {
+    HttpURLConnection httpURLConnection = null;
+    HttpsURLConnection httpsURLConnection = null;
+
+    if (proxyHost != null && proxyPort != null) {
+      initializeProxy();
+      httpURLConnection = (HttpURLConnection) url.openConnection(proxy);
+
+    } else {
+      httpURLConnection = (HttpURLConnection) url.openConnection();
+    }
+
+    if (httpURLConnection instanceof HttpsURLConnection) {
+      try {
+        httpsURLConnection = getHttpsConnection(url);
+      } catch (TechnicalDeliveryException e) {
+        log.error(e, e);
+      }
+      return httpsURLConnection;
+    } else {
+      return httpURLConnection;
+    }
+  }
+
+  private HttpsURLConnection getHttpsConnection(URL url) throws IOException, TechnicalDeliveryException {
+    HttpsURLConnection httpsURLConnection = null;
+    try {
+      if (proxy != null) {
+        httpsURLConnection = (HttpsURLConnection) url.openConnection(proxy);
+      } else {
+        httpsURLConnection = (HttpsURLConnection) url.openConnection();
+      }
+      httpsURLConnection.setHostnameVerifier(getHostnameVerifier());
+      SSLSocketFactory sslSocketFactory = null;
+      if (clientCertificatePassword != null) {
+        log.info("SSL with password::");
+        sslSocketFactory = this.getKeyStoreBasedSSLContext().getSocketFactory();
+      } else {
+        log.info("SSL without password::");
+        sslSocketFactory = this.getCertificateFactoryBasedSSLContext().getSocketFactory();
+      }
+      
+      if (sslSocketFactory != null) {
+        httpsURLConnection.setSSLSocketFactory(sslSocketFactory);
+      } else {
+        throw new TechnicalDeliveryException("sslSocketFactory for sslcontext is null");
+      }
+    } catch (KeyManagementException e) {
+      log.error(e, e);
+      throw new TechnicalDeliveryException(e);
+    } catch (KeyStoreException e) {
+      log.error(e, e);
+      throw new TechnicalDeliveryException(e);
+    } catch (NoSuchAlgorithmException e) {
+      log.error(e, e);
+      throw new TechnicalDeliveryException(e);
+    } catch (CertificateException e) {
+      log.error(e, e);
+      throw new TechnicalDeliveryException(e);
+    } catch (UnrecoverableKeyException e) {
+      log.error(e, e);
+      throw new TechnicalDeliveryException(e);
+    }
+    return httpsURLConnection;
+  }
+
+  public HostnameVerifier getHostnameVerifier() {
+    return new HostnameVerifier() {
+      public boolean verify(String hostname, javax.net.ssl.SSLSession sslSession)
+      {
+        return true;
+      }
+    };
+  }
+
+  public SSLContext getCertificateFactoryBasedSSLContext() throws CertificateException, NoSuchAlgorithmException,
+      KeyStoreException, IOException, KeyManagementException, TechnicalDeliveryException {
+    CertificateFactory certificateFactory;
+    X509Certificate x509Certificate;
+    TrustManagerFactory trustManagerFactory;
+    KeyStore keyStore;
+    SSLContext sslContext = null;
+    BufferedInputStream bufferedInputStream = null;
+    try {
+      bufferedInputStream = new BufferedInputStream(clientCertificateStream);
+      certificateFactory = CertificateFactory.getInstance("X.509");
+      x509Certificate = (X509Certificate) certificateFactory.generateCertificate(bufferedInputStream);
+      trustManagerFactory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+      keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
+      keyStore.load(null);
+      keyStore.setCertificateEntry(ceritificateAlias, x509Certificate);
+      trustManagerFactory.init(keyStore);
+      sslContext = SSLContext.getInstance("SSL");
+      sslContext.init(null, trustManagerFactory.getTrustManagers(), new SecureRandom());
+    } catch (Exception e) {
+      log.error(e, e);
+      throw new TechnicalDeliveryException(e);
+    } finally {
+      bufferedInputStream.close();
+      clientCertificateStream.close();
+    }
+    return sslContext;
+
+  }
+
+  public SSLContext getKeyStoreBasedSSLContext() throws KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException,
+      UnrecoverableKeyException, KeyManagementException, TechnicalDeliveryException {
+    SSLContext sslContext = null;
+    KeyStore clientStore = KeyStore.getInstance("PKCS12");
+    BufferedInputStream bufferedInputStream = new BufferedInputStream(clientCertificateStream);
+    try {
+      log.info("loading certificate into client store");
+      clientStore.load(bufferedInputStream, clientCertificatePassword.toCharArray());
+      KeyManagerFactory keyManagerFactory = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
+      keyManagerFactory.init(clientStore, clientCertificatePassword.toCharArray());
+      KeyManager[] keyManagers = keyManagerFactory.getKeyManagers();
+      sslContext = SSLContext.getInstance("SSL");
+      sslContext.init(keyManagers, null, new SecureRandom());
+      log.info("initialized sslcontext");
+    } catch (Exception e) {
+      
+    } finally {
+      bufferedInputStream.close();
+      clientCertificateStream.close();
+    }
+    return sslContext;
+  }
+  public void setClientCertificatePassword(String clientCertificatePassword) {
+    this.clientCertificatePassword = clientCertificatePassword;
+  }
+  public void setClientCertificateStream(InputStream clientCertificateStream) {
+    this.clientCertificateStream = clientCertificateStream;
+  }
+  public void setCeritificateAlias(String ceritificateAlias) {
+    this.ceritificateAlias = ceritificateAlias;
+  }
+}
+class TechnicalDeliveryException extends Exception {
+  private static final long serialVersionUID = 372683934322930080L;
+  public TechnicalDeliveryException() {
+    super();
+  }
+  public TechnicalDeliveryException(String message) {
+    super(message);
+  }
+  public TechnicalDeliveryException(Throwable cause) {
+    super(cause);
+  }
+  public TechnicalDeliveryException(String message, Throwable cause) {
+    super(message, cause);
+  }
+}
+```
+
+
+```java
+InputStream sslCertificateStream = null;
+URL url = new URL(null, myPage);
+String protocol = url.getProtocol();
+log.info("URL Protocol: "+protocol);
+      
+HttpConnectionFactory httpConnectionFactory = new HttpConnectionFactory();
+httpConnectionFactory.setClientCertificateStream(sslCertificateStream);// InputStream
+httpConnectionFactory.setCeritificateAlias(sslAlias);// String
+System.out.println("Using SSL Certificate");
+HttpURLConnection connection = (HttpsURLConnection) httpConnectionFactory.getHttpURLConnection(url);
+
+connection.setRequestMethod(httpMethod); //  POST
+// Authorization: Basic ZW9uMDE5XzAxOkVsaWFfMTIz
+String authString = username + ":" + password;
+String authMsg = "Basic " + Base64.encode(authString.getBytes());
+connection.setRequestProperty(javax.ws.rs.core.HttpHeaders.AUTHORIZATION, authMsg);
+```
+
+----
+
+TrustStore: As the name indicates, its normally used to store the certificates of trusted entities. A process can maintain a store of certificates of all its trusted parties which it trusts.
+
+Keystore: Used to store the server keys (both public and private) along with signed cert.
 
 During the SSL handshake,
 
