@@ -8,6 +8,94 @@ Status codes are issued by a server in response to a client's request made to th
 
 _The [`HTTP/1.0`](https://tools.ietf.org/html/rfc1945#section-8) specification defined the **`GET, HEAD and POST`** methods and the [`HTTP/1.1`](https://tools.ietf.org/html/rfc2616#section-9) specification added five new methods: **`OPTIONS, PUT, DELETE, TRACE and CONNECT`**._ 
 
+ * https://yash-777.github.io/ -> 404 There isn't a GitHub Pages site here.
+---
+
+```java
+package com.github.yash777.myworld.api.exceptions.global;
+
+@AllArgsConstructor @Getter
+public enum APIStatusCodes {
+	SUCCESS("200", "Success."),
+	HTTP_METHOD_NOT_SUPPORTED("400", "Http Method Not Supported."),
+	INTERNAL_SERVER_ERROR("500", "Internal Server Error."), 
+	
+	GENERIC_OR_UNKNOWN_ERROR("4001", "Generic Or Unknown Error."),
+	REQUIRED_FIELDS_VALIDATION_ERRORS("1001", "Some Required Fields are Blank.");
+	
+	private String code, message;
+}
+```
+
+---
+
+<table ><tbody ><tr></tr><tr><td><details ><summary>🗂️ HTTP 3XX Status Code's
+
+<ul>
+ <li>HTTP 301 Status Code (Moved Permanently): https://infrastructure.aws/ Redirect (HTTP 301 Status)
+   <p>301 Moved Permanently: The server is issuing a permanent redirect: the requested resource has moved to a new URL provided in the Location header. Clients (browsers, search engines) should update their references to this new URL accordingly.</p>
+ <li>
+
+</ul>
+
+</summary><hr>
+<h6></h6>
+
+Quick Reference Table of Common HTTP Redirect Status Codes:
+
+| Status | Code | Purpose                               | Notes                                                                    |
+| ------ | ---- | ------------------------------------- | ------------------------------------------------------------------------ |
+| 300    | 300  | Multiple Choices                      | Rarely used; user may select from options.([Wikipedia][1])               |
+| 301    | 301  | Moved Permanently                     | Permanent redirect; update bookmarks and SEO.([Wikipedia][2])            |
+| 302    | 302  | Found (Temporary Redirect)            | Temporary; may change GET/POST method.([Wikipedia][3])                   |
+| 303    | 303  | See Other (Redirect using GET)        | Used after POST to avoid re-submission; always uses GET.([Wikipedia][4]) |
+| 307    | 307  | Temporary Redirect (Preserves Method) | Temporary; request method unchanged (GET or POST).([Wikipedia][1])       |
+| 308    | 308  | Permanent Redirect (Preserves Method) | Permanent; request method unchanged.([Wikipedia][1])                     |
+
+[1]: https://en.wikipedia.org/wiki/URL_redirection?utm_source=chatgpt.com "URL redirection"
+[2]: https://en.wikipedia.org/wiki/HTTP_301?utm_source=chatgpt.com "HTTP 301"
+[3]: https://en.wikipedia.org/wiki/HTTP_302?utm_source=chatgpt.com "HTTP 302"
+[4]: https://en.wikipedia.org/wiki/HTTP_303?utm_source=chatgpt.com "HTTP 303"
+
+----
+
+> 301 Moved Permanently — the requested resource has permanently moved to a new URL provided in the Location header.
+> https://infrastructure.aws/ Redirect (HTTP 301 Status) https://aws.amazon.com/about-aws/global-infrastructure/regions_az/
+
+The URL https://infrastructure.aws/ issues an HTTP 301 Moved Permanently redirect. This status code indicates that the requested resource has been permanently moved to a new location. The browser or client is automatically redirected to the new URL, which is typically provided in the Location header of the response.
+
+301 Redirects are commonly used for:
+ * Domain changes
+ * URL restructuring
+ * SEO-friendly redirection
+
+As of the latest check, https://infrastructure.aws/ redirects to another AWS-managed page or resource, ensuring users reach the intended destination. 
+
+----
+
+</details></td></tr></tbody>
+</table>
+
+---
+
+ * `504`: https://mails2abhinand.medium.com/exploiting-functional-parallelism-with-kafka-2c252160c24c
+ * `301`: [top](https://medium.com/browse/top) | 301 | document / Redirect | https://medium.com/
+```
+Oops! Something happened to Medium.
+Please try that again in a moment.
+find something [interesting to read](https://medium.com/browse/top). check the [site status.](https://medium.statuspage.io/)
+
+Gateway time-out
+The web server reported a gateway time-out error.
+
+Ray ID: a55a024a590cb540
+Your IP address: 14.141.87.52
+Error reference number: 504
+Cloudflare Location: Chennai
+```
+
+---
+
 ```
 100 Continue
 101 Switching Protocols
